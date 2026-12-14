@@ -278,7 +278,8 @@ const SY={kv:{},out:{},seq:0,snap:{},busy:false,state:'wait',err:'',last:0,t:nul
   try{let more=true,guard=0;while(more&&guard++<50){
     const sent=Object.entries(this.out).slice(0,400).map(([k,x])=>({k,v:x.d?null:x.v,d:!!x.d,ts:x.ts}));
     const since=Math.max(0,this.seq-200);
-    const r=await this.rpc('jr_sync',{p_key:jrKey(),p_since:since,p_changes:sent});
+    let r;try{r=await this.rpc('jr_sync',{p_key:jrKey(),p_since:since,p_changes:sent})}
+    catch(e){if(!/гузошта нашудааст/.test(e.message))throw e;await this.rpc('jr_setkey',{p_key:'',p_new:jrKey()});r=await this.rpc('jr_sync',{p_key:jrKey(),p_since:since,p_changes:sent})}
     sent.forEach(c=>{const o=this.out[c.k];if(o&&o.ts===c.ts)delete this.out[c.k]});
     this.apply(r.rows);if(r.seq>this.seq)this.seq=r.seq;
     more=!!r.more||Object.keys(this.out).length>0}

@@ -63,8 +63,13 @@ end $$;
 create or replace function public.jr_setkey(p_key text, p_new text)
 returns jsonb language plpgsql security definer set search_path = jurnal, extensions, public as $$
 begin
-  perform jurnal._check(p_key);
   if p_new is null or length(p_new) < 6 then raise exception 'Рамзи нав ақаллан 6 аломат бошад'; end if;
+  -- бори аввал (вақте рамз ҳоло нест) дастгоҳи аввалин рамзро мегузорад
+  if not exists (select 1 from jurnal.settings where k = 'sync_key') then
+    insert into jurnal.settings(k, v) values ('sync_key', crypt(p_new, gen_salt('bf')));
+    return jsonb_build_object('ok', true, 'first', true);
+  end if;
+  perform jurnal._check(p_key);
   update jurnal.settings set v = crypt(p_new, gen_salt('bf')) where k = 'sync_key';
   return jsonb_build_object('ok', true);
 end $$;
@@ -75,6 +80,4 @@ revoke all on function public.jr_sync(text, bigint, jsonb), public.jr_setkey(tex
 do $g$ begin if not exists (select 1 from pg_roles where rolname = 'anonymous') then create role anonymous nologin; end if; end $g$;
 grant execute on function public.jr_sync(text, bigint, jsonb), public.jr_setkey(text, text) to anonymous;
 
--- Як бор, дар SQL Editor-и Neon (рамзи худро ба ҷои РАМЗ гузоред):
--- insert into jurnal.settings(k, v) values ('sync_key', extensions.crypt('РАМЗ', extensions.gen_salt('bf')))
---   on conflict (k) do update set v = excluded.v;
+-- Рамзи марказ: бори аввал дастгоҳи аввалин (роҳбар) онро дар барнома мегузорад; баъд танҳо бо рамзи кӯҳна иваз мешавад.
