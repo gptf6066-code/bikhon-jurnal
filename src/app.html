@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>БИХОН — Журнали дарсӣ</title>
+<meta name="claude:search" content="Электронный журнал учителя для учебного центра: вход по четырёхзначному коду, выбор предмета, курса и урока, журнал посещаемости и оценок, тема урока и домашнее задание. A teacher gradebook app in Tajik with attendance plus/minus marks, grades, lesson topics, homework, course materials, a director panel for teacher codes, colour theme settings and sending results to a parents' WhatsApp group. Blue and orange branded school app.">
+<style>
+:root{color-scheme:light;--B:#009EE0;--O:#FFAD1F;--W:#fff;--p:var(--B);--a:var(--O);--onp:#fff;--ona:#063b57;--bg:#f2fafe;--card:#fff;--ink:#063b57;--mut:#2f6f92;--line:#cbe9f8;--soft:#e5f5fd;--ok:var(--B);--no:var(--O)}
+:root.or{--p:var(--O);--a:var(--B);--onp:#063b57;--ona:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;font-family:"Segoe UI",Roboto,Arial,sans-serif;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.scroll{overflow-x:auto}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.btn{border:0;border-radius:12px;padding:11px 18px;min-height:44px;font-weight:600;background:var(--p);color:var(--onp);display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn.acc{background:var(--a);color:var(--ona)}
+.btn.ghost{background:transparent;color:var(--p);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--p) 40%,transparent)}
+.btn.lite{background:var(--soft);color:var(--ink)}
+.btn.red{background:var(--O);color:#063b57}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px;border-radius:10px}
+input,select,textarea{width:100%;font-size:16px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);min-height:44px}
+textarea{min-height:84px;resize:vertical;line-height:1.5}
+textarea.grow{min-height:110px;overflow:hidden}
+label.f{display:grid;gap:5px;font-size:14px;color:var(--mut);font-weight:600}
+.card{background:var(--card);border-radius:18px;padding:18px;box-shadow:0 1px 2px #0001,0 6px 24px #0b2a4012}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 16px 80px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grid{display:grid;gap:14px}
+.mut{color:var(--mut)}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--soft);color:var(--ink)}
+.note{font-size:13px;color:var(--mut)}
+.card.grid{align-content:start}
+@media(max-width:600px){.jt .nm{min-width:120px;max-width:150px;padding:6px}}
+</style>
+
+<!-- ЛОГИН -->
+<style>
+#login{position:fixed;inset:0;z-index:70;overflow:auto;min-height:100vh;display:grid;place-items:center;padding:24px 16px;background:var(--p);background-image:radial-gradient(circle at 85% 10%,var(--a) 0 120px,transparent 121px),radial-gradient(circle at 8% 92%,#ffffff33 0 180px,transparent 181px)}
+#login .card{width:min(420px,100%);text-align:center;padding:28px 24px}
+#login img{width:200px;max-width:60%;height:auto;margin:0 auto 6px;display:block}
+.dots{display:flex;justify-content:center;gap:16px;margin:18px 0 6px}
+.dots i{width:18px;height:18px;border-radius:50%;border:2.5px solid var(--B);display:block}
+.dots i.on{background:var(--B)}
+.dots.err{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.pad button{min-height:62px;border-radius:16px;border:0;background:var(--soft);font:700 24px "Segoe UI",Arial,sans-serif}
+.pad button:active{background:var(--line)}
+#lmsg{min-height:22px;font-size:14px;color:#c97800;font-weight:700}
+</style>
+<section id="login" hidden>
+ <div class="card">
+  <img id="lg-logo" alt="БИХОН — Дониш, умеди фардо">
+  <h2 style="font-size:22px;margin-top:6px" id="l-title">Журнали электронии омӯзгор</h2>
+  <p class="mut" style="margin:6px 0 0" id="l-sub">Рамзи 4-рақамаи худро ворид кунед</p>
+  <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
+  <div id="lmsg"></div>
+  <div class="pad" id="pad"></div>
+  <button class="btn lite" id="l-cancel" style="width:100%;margin-top:12px">Бекор кардан</button>
+ </div>
+</section>
+
+<!-- САРЛАВҲА -->
+<style>
+header{background:var(--p);color:var(--onp);position:sticky;top:0;z-index:20;box-shadow:0 2px 14px #0003}
+header .in{max-width:1240px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
+header img{height:40px;width:auto;display:block}
+header .sync{border:0;color:var(--onp);cursor:pointer;min-height:32px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:#ffffff33;white-space:nowrap}header .sync.off{background:var(--O);color:#063b57}header .sync.ok::before{content:'● ';}
+header .who{margin-left:auto;text-align:right;font-size:14px;line-height:1.25}
+header .who b{display:block;font-size:15px}
+header .hb{background:#ffffff33;color:var(--onp);border:0;border-radius:10px;min-height:40px;padding:6px 12px;font-weight:600;font-size:14px}
+.crumbs{background:var(--W);border-bottom:3px solid var(--a)}
+.crumbs .in{padding:6px 16px;gap:4px;flex-wrap:wrap;font-size:14px}
+.crumbs button{background:none;border:0;color:var(--ink);opacity:.8;padding:6px 4px;min-height:32px}
+.crumbs button:last-child{opacity:1;font-weight:700;color:var(--B)}
+.crumbs span{opacity:.6}
+@media(max-width:560px){header .who{display:none}header .sync{margin-left:auto}header .in{gap:6px;padding:8px 10px}header .hb{padding:6px 9px;font-size:13px}header img{height:30px}}
+</style>
+<header id="hdr" hidden>
+ <div class="in">
+  <button class="hb" id="h-home" style="background:none;padding:0" aria-label="Асосӣ"><img id="hd-logo" alt="БИХОН"></button>
+  <div class="who"><b id="h-name"></b><span id="h-role"></span></div>
+  <button id="sync" class="sync" title="Ҳамоҳангсозӣ"></button>
+  <button class="hb" id="h-set">Танзимот</button>
+  <button class="hb" id="h-out">Баромад</button>
+ </div>
+ <div class="crumbs"><div class="in" id="crumbs" style="display:flex;max-width:1240px;margin:0 auto"></div></div>
+</header>
+
+<!-- САҲИФАҲО -->
+<style>
+.hero{display:grid;gap:6px;margin:6px 0 18px}
+.hero h1{font-size:clamp(28px,5vw,44px)}
+.subj{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px}
+.sc{border:0;text-align:left;border-radius:20px;padding:20px;min-height:150px;background:var(--card);box-shadow:0 1px 2px #0001,0 6px 24px #0b2a4012;display:grid;align-content:space-between;gap:16px;position:relative;overflow:hidden;border-top:6px solid var(--p)}
+.sc:nth-child(even){border-top-color:var(--a)}
+.sc h3{font-size:21px}
+.sc .ic{width:52px;height:52px;border-radius:14px;background:var(--B);display:grid;place-items:center;font:800 18px "Segoe UI",Arial,sans-serif;color:#fff}
+.sc:nth-child(even) .ic{background:var(--O);color:#063b57}
+.lock{font-size:13px;font-weight:700;color:var(--B)}
+.sc:hover{transform:translateY(-2px);transition:.15s}
+.today{display:grid;gap:8px;margin-bottom:22px}
+.tl{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:14px;padding:12px 14px;border-left:5px solid var(--a);border-top:0;border-right:0;border-bottom:0;text-align:left;width:100%}
+.tl b{font-family:"Segoe UI",Arial,sans-serif}
+.tl .r{margin-left:auto;white-space:nowrap}
+.sec{font-size:20px;margin:20px 0 12px}
+.cc{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--a)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin:14px 0}
+.tabs button{flex:none;border:0;border-radius:99px;padding:9px 16px;min-height:42px;background:var(--card);font-weight:600}
+.tabs button.on{background:var(--p);color:var(--onp)}
+.lg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px}
+.lt{border:0;text-align:left;border-radius:14px;padding:12px;background:var(--card);min-height:96px;display:grid;gap:2px;align-content:start;border-left:5px solid var(--line)}
+.lt b{font:800 18px "Segoe UI",Arial,sans-serif}
+.lt.done{border-left-color:var(--B)}
+.lt.now{box-shadow:0 0 0 3px var(--a)}
+.lt .t{font-size:13px;color:var(--mut);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.mats{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.mat{display:flex;gap:8px;align-items:center;background:var(--soft);border-radius:12px;padding:6px 12px;font-size:14px}
+.mat b{font-weight:700}
+.book{width:22px;height:28px;border-radius:3px 5px 5px 3px;background:var(--p);box-shadow:inset 4px 0 0 #0003;flex:none}
+.book.a{background:var(--a)}
+</style>
+<main id="app" hidden></main>
+
+<!-- ЖУРНАЛ -->
+<style>
+.jt{border-collapse:separate;border-spacing:0;font-size:14px;min-width:100%}
+.jt th,.jt td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:0;text-align:center;background:var(--card)}
+.jt th{font-weight:600;padding:6px 4px;position:sticky;top:0;z-index:2;font-size:12px;line-height:1.2;background:var(--soft)}
+.jt th button{border:0;background:none;padding:2px;font-size:12px;line-height:1.2;color:inherit;min-height:34px}
+.jt .nm{position:sticky;left:0;z-index:1;text-align:left;padding:6px 10px;min-width:170px;max-width:230px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jt th.nm{z-index:3}
+.cell.off{display:grid;place-items:center;color:var(--line);font-weight:400}
+.nb{font-size:11px;font-weight:700;padding:1px 6px;border-radius:6px;background:var(--B);color:#fff;vertical-align:middle}.nb.o{background:var(--O);color:#063b57}
+.cnt{background:var(--O);color:#063b57;border-radius:99px;padding:2px 10px;font-size:13px;margin-left:6px}
+.tchs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px;margin-bottom:22px}
+.tch{display:flex;gap:12px;align-items:center;text-align:left;border:0;border-left:5px solid var(--O);border-radius:14px;padding:12px 14px;background:var(--card);min-height:64px;box-shadow:0 1px 2px #0001}
+.av{width:40px;height:40px;border-radius:50%;background:var(--B);color:#fff;display:grid;place-items:center;font-weight:800;flex:none}
+.big{font-size:18px}.big b{font-size:44px;color:var(--B);line-height:1}
+.mp{margin-bottom:8px}.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:12px}.mgrid .chip{min-height:44px}
+.mbadge{margin-left:auto;background:var(--O)!important;color:#063b57!important;opacity:1!important;border-radius:99px;padding:4px 12px!important;font-weight:700}
+.mbar{display:flex;gap:8px;align-items:center;margin:0 0 14px}.mlist{display:flex;gap:6px;overflow-x:auto;flex:1;padding:2px}.mlist .chip{flex:none}
+.jt .num{width:34px;color:var(--mut);font-size:12px}
+.jt td.cur,.jt th.cur{background:#fff3dc}
+.cell{width:46px;height:42px;border:0;background:transparent;font:700 16px "Segoe UI",Arial,sans-serif;display:block}
+.cell.y{color:var(--B)}.cell.n{color:#fff;background:var(--O)}.cell.g{color:var(--ink)}
+.cell:focus-visible{outline:3px solid var(--a);outline-offset:-3px}
+.st{font-size:13px;padding:0 8px;white-space:nowrap;color:var(--mut)}
+#pick{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;width:min(460px,calc(100% - 24px));background:var(--card);border-radius:18px;padding:14px;box-shadow:0 10px 40px #0005}
+#pick .pg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+#pick .pg button{min-height:52px;border-radius:12px;border:0;background:var(--soft);font:800 20px "Segoe UI",Arial,sans-serif}
+#pick .pg .y{background:var(--B);color:#fff}
+#pick .pg .n{background:var(--O);color:#063b57}
+.lhead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media(max-width:760px){.lhead{grid-template-columns:minmax(0,1fr)}}
+.sent{font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px}
+.sent.ok{background:var(--soft);color:var(--B)}
+.sent.ch{background:var(--O);color:#063b57}
+</style>
+<div id="pick" hidden></div>
+
+<!-- ДИАЛОГ -->
+<style>
+#modal{position:fixed;inset:0;z-index:80;background:#0008;display:grid;place-items:center;padding:16px}
+#modal .card{width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto}
+#modal h2{font-size:22px;margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);border-radius:99px;padding:7px 14px;min-height:40px;background:var(--card);font-weight:600;font-size:14px}
+.chip.on{background:var(--p);border-color:var(--p);color:var(--onp)}
+#toast{position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:90;background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;font-weight:600;box-shadow:0 6px 24px #0004}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.swb{border:3px solid var(--line);border-radius:14px;padding:10px;background:var(--card);text-align:left;font-weight:600;font-size:14px;display:grid;gap:8px}
+.swb.on{border-color:var(--B)}
+.swb span{display:flex;height:30px;border-radius:8px;overflow:hidden}
+.swb span i{flex:2}.swb span i+i{flex:1}
+.tt{width:100%;border-collapse:collapse;font-size:15px}
+.tt td,.tt th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+</style>
+<div id="modal" hidden></div>
+<div id="toast" hidden></div>
+
+<script>
+{
+const VC='data:image/webp;base64,__VC__',HC='data:image/webp;base64,__HC__',HW='data:image/webp;base64,__HW__';
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,10);
+const LS='bikhon-journal-v2';
+const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const DAYS=['Яш','Дш','Сш','Чш','Пш','Ҷм','Шб'];
+const pad2=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
+const fmt=d=>pad2(d.getDate())+'.'+pad2(d.getMonth()+1)+'.'+d.getFullYear();
+const fmtS=d=>pad2(d.getDate())+'.'+pad2(d.getMonth()+1);
+const parse=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+
+const SUBJ=[
+ {id:'en',name:'Забони англисӣ',ab:'EN'},{id:'ru',name:'Забони русӣ',ab:'RU'},
+ {id:'chem',name:'Химия',ab:'Х'},{id:'bio',name:'Биология',ab:'Б'},
+ {id:'math',name:'Математика',ab:'М'},{id:'phys',name:'Физика',ab:'Ф'},
+ {id:'prep',name:'Тайёрӣ ба мактаб',ab:'ТМ'}];
+function defaults(){return{config:{directorCode:'0000',subjects:SUBJ,teachers:[],courses:[],theme:'blue',green:{id:'',token:''}},courses:{}}}
+/* ---------- Захира ---------- */
+/* ================= ҲАМОҲАНГСОЗӢ (офлайн → сервер) =================
+   Ҳама маълумот ба қисмҳои хурд (калид → қимат) тақсим мешавад. Тағйирот аввал дар дастгоҳ сабт
+   шуда, ба навбат мегузарад ва ҳангоми пайдо шудани интернет ба сервер фиристода мешавад.
+   Агар як қисмро ду нафар иваз кунанд, тағйироти охирин (аз рӯи вақт) мемонад. */
+const JR_SERVER = {url:'https://ep-spring-band-bgpnh71s.apirest.c-9.eu-central-1.aws.neon.tech/neondb/rest/v1',
+  key:'eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImJpa2hvbi0xIn0.eyJpc3MiOiJiaWtob24tYXBwIiwic3ViIjoiYmlraG9uLWFwcCIsImlhdCI6MTc5NjE1NzE0MywiZXhwIjo0MTAyNDQ0ODAwfQ.k2WgFKDshHtTtk6b-6WjVnXydn_DRI_f5JPrtdg10wvWJrmFs2Bz5Przb-ygRZh-behKWvXv4Ny9pF3YD16zncetXOpUV85_nQ5y-41o0Ql5VBvIT0oqiUNCwpSGNbsjR9jNaAk-2KF239Hioc6PJI_e4ngwFyZio5zOZL2230le3gU58k9BGtpcZSxvtCMwVjD42GqGShe1gl_r_QkfKpESjITG7Y43EF-zllKlSLlUnEpV03jqZtwOzb_XJiPVf1eoF1Sild9jDfUyHYNZLMmPl17TEUcxxiJkHuL1Dl0fFG1bJT-STEgK9O7FoV3eY7aUnb0HORyAPUDWvoz0AQ'};
+// Рамзи марказ дар код нест: ҳар дастгоҳ онро як бор ворид мекунад (дар Танзимот ё бо пахши нишонаи ҳамоҳангсозӣ).
+const jrKey=()=>{try{return localStorage.getItem('jr_key')||''}catch(e){return ''}};
+const SYK='bikhon-sync-v1';
+const SY={kv:{},out:{},seq:0,snap:{},busy:false,state:'wait',err:'',last:0,t:null,
+ server(){return lsGet('jr_server')||JR_SERVER},
+ // ҳар майдон калиди алоҳида дорад, то тағйироти ду нафар дар як ҷо якдигарро пок накунанд
+ flat(){const C=S.config||{},o={};const put=(p,obj,skip)=>{for(const f in obj)if(!skip||!skip.includes(f))o[p+':'+f]=obj[f]};
+  put('cfg',C,['courses','trash']);
+  (C.courses||[]).forEach(d=>put('cdef:'+d.id,d));(C.trash||[]).forEach(x=>o['trash:'+x.id]=x);
+  for(const g of Object.values(S.courses||{})){put('grp:'+g.id,g,['students','les','marks']);
+   (g.students||[]).forEach((x,i)=>put('stu:'+g.id+':'+x.id,Object.assign({},x,{ord:i})));
+   for(const n in g.les||{})put('les:'+g.id+':'+n,g.les[n]);
+   for(const sid in g.marks||{})for(const n in g.marks[sid])o['mk:'+g.id+':'+sid+':'+n]=g.marks[sid][n]}
+  return o},
+ strs(o){const r={};for(const k in o)r[k]=JSON.stringify(o[k]);return r},
+ // аз калидҳо сохтани маълумоти барнома
+ build(){const kv=this.kv,cl=v=>v===undefined?v:JSON.parse(JSON.stringify(v));const cfg=defaults().config,cd={},tr=[],gs={},st_={},ls={};
+  for(const k in kv){const p=k.split(':'),v=cl(kv[k].v);
+   if(p[0]==='cfg')cfg[p[1]]=v;
+   else if(p[0]==='cdef')(cd[p[1]]=cd[p[1]]||{})[p[2]]=v;
+   else if(p[0]==='trash')tr.push(v);
+   else if(p[0]==='grp')(gs[p[1]]=gs[p[1]]||{})[p[2]]=v;
+   else if(p[0]==='stu')((st_[p[1]]=st_[p[1]]||{})[p[2]]=st_[p[1]][p[2]]||{})[p[3]]=v;
+   else if(p[0]==='les')((ls[p[1]]=ls[p[1]]||{})[p[2]]=ls[p[1]][p[2]]||{})[p[3]]=v}
+  const G={};for(const id in gs){const g=gs[id];if(!g.id||!g.cdef)continue;G[id]=Object.assign(g,{students:[],les:ls[id]||{},marks:{}});
+   G[id].students=Object.values(st_[id]||{}).filter(x=>x.id&&x.name!==undefined).sort((a,b)=>(a.ord||0)-(b.ord||0))}
+  for(const k in kv){if(!k.startsWith('mk:'))continue;const p=k.split(':'),g=G[p[1]];if(!g)continue;(g.marks[p[2]]=g.marks[p[2]]||{})[p[3]]=kv[k].v}
+  cfg.courses=Object.values(cd).filter(d=>d.id&&d.name!==undefined);cfg.trash=tr.filter(x=>x&&x.id).sort((a,b)=>b.time-a.time);
+  return{config:cfg,courses:G}},
+ save(){try{localStorage.setItem(SYK,JSON.stringify({kv:this.kv,out:this.out,seq:this.seq,last:this.last}))}catch(e){toast('Хотираи дастгоҳ пур аст')}},
+ boot(){const d=lsGet(SYK);
+  if(d){this.kv=d.kv||{};this.out=d.out||{};this.seq=d.seq||0;this.last=d.last||0;return this.build()}
+  // гузариш аз версияи бе сервер: маълумоти ин компютер ба сервер фиристода мешавад (агар дар сервер нав набошад)
+  const old=lsGet(LS);if(old){S.config=old.config;S.courses=old.courses||{};S.migrate&&0;const o=this.flat();for(const k in o){this.kv[k]={v:o[k],ts:1};this.out[k]={v:o[k],ts:1}}this.save();return{config:old.config,courses:old.courses||{}}}
+  return null},
+ // тағйироти маҳаллиро ба навбат гузоштан
+ commit(){const o=this.flat(),now=this.strs(o),t=Date.now();let n=0;
+  for(const k in now)if(now[k]!==this.snap[k]){this.kv[k]={v:o[k],ts:t};this.out[k]={v:o[k],ts:t};n++}
+  for(const k in this.snap)if(!(k in now)){delete this.kv[k];this.out[k]={d:1,ts:t};n++}
+  this.snap=now;if(n){this.save();this.soon(1200)}paintSync()},
+ // маълумоти навро аз сервер ба барнома ворид кардан (объектҳо дар ҷояшон иваз мешаванд)
+ rebuild(){const b=this.build();const into=(t,src)=>{for(const k of Object.keys(t))if(!(k in src))delete t[k];Object.assign(t,src)};
+  const C=S.config;const oldCd={};(C.courses||[]).forEach(d=>oldCd[d.id]=d);
+  b.config.courses=b.config.courses.map(d=>oldCd[d.id]?(into(oldCd[d.id],d),oldCd[d.id]):d);into(C,b.config);
+  for(const id of Object.keys(S.courses))if(!b.courses[id])delete S.courses[id];
+  for(const id in b.courses){if(S.courses[id])into(S.courses[id],b.courses[id]);else S.courses[id]=b.courses[id]}
+  this.snap=this.strs(this.flat())},
+ apply(rows){let ch=false;for(const r of rows||[]){const o=this.out[r.k];if(o&&o.ts>r.ts)continue;if(o)delete this.out[r.k];
+   const cur=this.kv[r.k];if(cur&&cur.ts>r.ts)continue;
+   if(r.d){if(cur){delete this.kv[r.k];ch=true}}else{if(!cur||JSON.stringify(cur.v)!==JSON.stringify(r.v)){ch=true}this.kv[r.k]={v:r.v,ts:r.ts}}}
+  if(ch){this.rebuild();reRender()}},
+ soon(ms){clearTimeout(this.t);this.t=setTimeout(()=>this.run(),ms)},
+ async rpc(fn,args){const s=this.server();const h={'Content-Type':'application/json'};if(s.key)h.Authorization='Bearer '+s.key;
+  let r;try{r=await fetch(s.url+'/rpc/'+fn,{method:'POST',headers:h,body:JSON.stringify(args)})}catch(e){throw new Error('offline')}
+  const t=await r.text();let j=null;try{j=JSON.parse(t)}catch(e){}if(!r.ok)throw new Error((j&&(j.message||j.hint))||('Хато '+r.status));return j},
+ async run(){if(this.busy)return;if(!jrKey()){this.state='key';paintSync();return}if(navigator.onLine===false){this.state='off';paintSync();this.soon(15000);return}
+  this.busy=true;this.state='run';paintSync();
+  try{let more=true,guard=0;while(more&&guard++<50){
+    const sent=Object.entries(this.out).slice(0,400).map(([k,x])=>({k,v:x.d?null:x.v,d:!!x.d,ts:x.ts}));
+    const since=Math.max(0,this.seq-200);
+    const r=await this.rpc('jr_sync',{p_key:jrKey(),p_since:since,p_changes:sent});
+    sent.forEach(c=>{const o=this.out[c.k];if(o&&o.ts===c.ts)delete this.out[c.k]});
+    this.apply(r.rows);if(r.seq>this.seq)this.seq=r.seq;
+    more=!!r.more||Object.keys(this.out).length>0}
+   this.last=Date.now();this.state='ok';this.err='';this.save()}
+  catch(e){this.state=e.message==='offline'?'off':/Рамзи марказ/.test(e.message)?'key':'err';this.err=e.message}
+  finally{this.busy=false;paintSync();if(this.state!=='key')this.soon(this.state==='ok'?20000:15000)}}
+};
+function paintSync(){const el=$('#sync');if(!el)return;const n=Object.keys(SY.out).length;
+ const m={wait:['Пайваст…',''],run:['Ҳамоҳангсозӣ…','run'],ok:[n?'Ҳамоҳангсозӣ…':'Ҳамоҳанг','ok'],off:['Офлайн'+(n?' · '+n+' дар навбат':''),'off'],key:['Пайваст кардан','off'],err:['Сервер дастрас нест'+(n?' · '+n+' дар навбат':''),'off']}[SY.state]||['',''];
+ el.textContent=m[0];el.className='sync '+m[1];el.title=SY.err||(SY.last?'Охирин ҳамоҳангсозӣ: '+fmt(new Date(SY.last))+' '+pad2(new Date(SY.last).getHours())+':'+pad2(new Date(SY.last).getMinutes()):'')}
+let pend=false;
+const busyEdit=()=>{const f=document.activeElement;return !!(f&&f.matches&&f.matches('#app input,#app textarea,#app select,#modal input,#modal textarea,#modal select'))};
+function reRender(){if(st.view==='lock')return;if(busyEdit()||!$('#pick').hidden||!$('#modal').hidden){pend=true;return}pend=false;
+ if(st.user&&st.user.role){const u=findUser(st.user.code);if(!u){go('home');toast('Рамзи шумо иваз шуд — дубора дароед');return}st.user=u}
+ const y=window.scrollY,jw=$('#jwrap'),jx=jw&&jw.scrollLeft,jy=jw&&jw.scrollTop;render();window.scrollTo(0,y);const j2=$('#jwrap');if(j2&&jw){j2.scrollLeft=jx;j2.scrollTop=jy}}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(pend)reRender()},80));
+window.addEventListener('online',()=>SY.soon(300));window.addEventListener('offline',()=>{SY.state='off';paintSync()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)SY.soon(300)});
+
+const S={mode:'local',db:null,config:null,courses:{},timers:{},busy:{},again:{},
+ load(){const d=SY.boot()||defaults();this.config=d.config;this.courses=d.courses||{};const C=this.config;let ch=false;
+  if(C.sample!==undefined){C.teachers=(C.teachers||[]).filter(t=>t.id!=='t1');for(const k in this.courses)if(this.courses[k].sample)delete this.courses[k];delete C.sample;ch=true}
+  C.courses=C.courses||[];
+  for(const g of Object.values(this.courses)){if(g.cdef)continue;const nm=g.name||'Курси 1';let d=C.courses.find(x=>x.subject===g.subject&&x.name===nm);
+   if(!d){d={id:'k-'+uid(),subject:g.subject,name:nm,materials:g.materials||[]};C.courses.push(d)}
+   g.cdef=d.id;g.group=g.group||'Гурӯҳи 1';delete g.materials;ch=true}
+  if(ch)this.persistLocal()},
+ persistLocal(){SY.commit()},
+ saveConfig(){if(this.mode==='db')this.write('app/config',this.config);else this.persistLocal()},
+ saveCourse(c){this.courses[c.id]=c;if(this.mode!=='db'){this.persistLocal();return}
+  clearTimeout(this.timers[c.id]);this.timers[c.id]=setTimeout(()=>{this.timers[c.id]=null;this.write('courses/'+c.id,this.courses[c.id])},500)},
+ async write(path,data){if(this.busy[path]){this.again[path]=data;return}this.busy[path]=1;
+  try{await this.db.doc(path).set(JSON.parse(JSON.stringify(data)))}catch(e){toast('Хатои сабт: '+(e.message||e))}
+  this.busy[path]=0;if(this.again[path]){const d=this.again[path];delete this.again[path];this.write(path,d)}},
+ async del(c){delete this.courses[c.id];if(this.mode==='db'){try{await this.db.doc('courses/'+c.id).delete()}catch(e){toast('Хато: '+e.message)}}else this.persistLocal()}
+};
+S.load();SY.snap=SY.strs(SY.flat());
+
+/* ---------- Ҳолат ---------- */
+const st={user:null,target:null,cdef:null,view:'home',subj:null,course:null,les:null,tab:'les',pin:''};
+const cfg=()=>S.config;
+const isDir=()=>st.user&&st.user.role==='dir';
+const subjOf=id=>cfg().subjects.find(s=>s.id===id)||{name:id,ab:'?'};
+const teacherOf=id=>cfg().teachers.find(t=>t.id===id);
+const mySubjects=()=>isDir()?cfg().subjects:cfg().subjects.filter(s=>(st.user.subjects||[]).includes(s.id));
+const coursesOf=sid=>Object.values(S.courses).filter(c=>c.subject===sid).sort((a,b)=>String(a.group).localeCompare(String(b.group),'ru',{numeric:true}));
+function dates(c){const o=[];let d=parse(c.start),g=0;const days=c.days&&c.days.length?c.days:[1,3,5];while(o.length<(+c.count||0)&&g<2000){if(days.includes(d.getDay()))o.push(new Date(d));d.setDate(d.getDate()+1);g++}return o}
+function curLesson(c){const ds=dates(c),t=ymd(new Date());const i=ds.findIndex(d=>ymd(d)>=t);return i<0?ds.length:i+1}
+const filled=c=>Object.values(c.les||{}).filter(l=>l.topic).length;
+
+/* ---------- Ранг: танҳо рангҳои лого ---------- */
+function applyTheme(){document.documentElement.classList.toggle('or',cfg().theme==='orange')}
+
+/* ---------- Умумӣ ---------- */
+function copyText(t){if(window.AndroidApp&&AndroidApp.copy){AndroidApp.copy(t);return Promise.resolve()}return navigator.clipboard.writeText(t)}
+let tT;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tT);tT=setTimeout(()=>t.hidden=true,2600)}
+function modal(html,bind){const m=$('#modal');m.innerHTML='<div class="card" role="dialog" aria-modal="true">'+html+'</div>';m.hidden=false;bind&&bind(m);const f=m.querySelector('input,textarea,select,button');f&&f.focus()}
+function closeModal(){$('#modal').hidden=true;$('#modal').innerHTML=''}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.closest('[data-x]'))closeModal()});
+function ask(text,yes,onYes,red){modal('<h2>'+esc(text)+'</h2><div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn lite" data-x>Бекор</button><button class="btn '+(red?'red':'')+'" id="m-yes">'+esc(yes)+'</button></div>',m=>m.querySelector('#m-yes').onclick=()=>{closeModal();onYes()})}
+
+/* ---------- Рамз барои даромад ба фан ---------- */
+$('#lg-logo').src=VC;$('#hd-logo').src=HW;
+$('#pad').innerHTML=[1,2,3,4,5,6,7,8,9,'C',0,'⌫'].map(k=>'<button data-k="'+k+'" aria-label="'+(k==='⌫'?'Нест кардан':k==='C'?'Тоза':k)+'">'+k+'</button>').join('');
+$('#pad').onclick=e=>{const b=e.target.closest('button');if(b)pinKey(String(b.dataset.k))};
+document.addEventListener('keydown',e=>{if(st.view!=='lock'||!$('#modal').hidden)return;if(/^\d$/.test(e.key))pinKey(e.key);else if(e.key==='Backspace')pinKey('⌫');else if(e.key==='Escape')go('home')});
+function pinKey(k){$('#lmsg').textContent='';if(k==='C')st.pin='';else if(k==='⌫')st.pin=st.pin.slice(0,-1);else if(st.pin.length<4)st.pin+=k;drawDots();if(st.pin.length===4)setTimeout(tryLogin,120)}
+function drawDots(){[...$('#dots').children].forEach((d,i)=>d.classList.toggle('on',i<st.pin.length))}
+function findUser(code){if(code===cfg().directorCode)return{role:'dir',id:'dir',name:'Роҳбар',code};const t=cfg().teachers.find(t=>t.code===code);return t?{role:'t',...t}:null}
+function lockFail(m){$('#dots').classList.remove('err');void $('#dots').offsetWidth;$('#dots').classList.add('err');$('#lmsg').textContent=m;st.pin='';drawDots()}
+function tryLogin(){const u=findUser(st.pin),T=st.target;
+ if(!u)return lockFail('Рамз нодуруст аст');
+ if(T.type==='admin'&&u.role!=='dir')return lockFail('Ин бахш танҳо барои роҳбар аст');
+ if(T.type==='subj'&&u.role!=='dir'&&!(u.subjects||[]).includes(T.id))return lockFail('Ин рамз барои ин фан нест');
+ st.user=u;st.pin='';drawDots();
+ if(T.type==='admin')go('admin');else if(T.les){const g=S.courses[T.course];setMonth(ymd(new Date()).slice(0,7));go('les',{subj:T.id,cdef:g&&g.cdef,course:T.course,les:T.les})}else go('subj',{subj:T.id})}
+function lock(t){st.target=t;st.pin='';drawDots();$('#lmsg').textContent='';
+ $('#l-title').textContent=t.type==='admin'?'Панели роҳбар':subjOf(t.id).name;
+ $('#l-sub').textContent=t.type==='admin'?'Рамзи роҳбарро ворид кунед':'Рамзи 4-рақамаи омӯзгорро ворид кунед';go('lock')}
+$('#l-cancel').onclick=()=>go('home');
+$('#h-out').onclick=()=>go('home');
+$('#h-home').onclick=()=>go('home');
+$('#h-set').onclick=()=>go('set');
+
+function go(v,o={}){Object.assign(st,o);if(v==='home'||v==='set')st.user=null;st.view=v;$('#pick').hidden=true;render();window.scrollTo(0,0)}
+function crumbs(){const c=[['Фанҳо',()=>go('home')]];
+ if(st.subj&&['subj','cdef','course','les'].includes(st.view))c.push([subjOf(st.subj).name,()=>go('subj')]);
+ const cd=cdefOf(st.cdef);if(cd&&['cdef','course','les'].includes(st.view))c.push([cd.name,()=>go('cdef')]);
+ const co=S.courses[st.course];if(co&&['course','les'].includes(st.view))c.push([co.group,()=>go('course')]);
+ if(st.view==='les')c.push(['Дарси '+st.les,()=>{}]);
+ if(st.view==='set')c.push(['Танзимот',()=>{}]);if(st.view==='admin')c.push(['Панели роҳбар',()=>{}]);
+ const el=$('#crumbs');el.innerHTML=c.map((x,i)=>(i?'<span>›</span>':'')+'<button data-i="'+i+'">'+esc(x[0])+'</button>').join('')+'<button class="mbadge" data-mb title="Иваз кардани моҳ дар саҳифаи асосӣ">'+monName(ensureMonth())+'</button>';
+ el.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.mb!==undefined){go('home');return}c[b.dataset.i][1]()}}
+
+function render(){applyTheme();
+ if(st.view!=='home'&&st.view!=='set'&&st.view!=='lock'&&!st.user)st.view='home';
+ const lk=st.view==='lock';$('#login').hidden=!lk;$('#hdr').hidden=lk;$('#app').hidden=lk;if(lk)return;
+ $('#h-name').textContent=st.user?st.user.name:'Маркази омӯзишии БИХОН';$('#h-role').textContent=st.user?(isDir()?'Роҳбари марказ':'Омӯзгор'):'Дониш, умеди фардо';
+ $('#h-out').hidden=!st.user;
+ crumbs();const a=$('#app');
+ ({home:vHome,subj:vSubj,cdef:vCdef,course:vCourse,les:vLes,set:vSet,admin:vAdmin}[st.view]||vHome)(a)}
+
+/* ---------- Асосӣ ---------- */
+function vHome(a){
+ const mon=ensureMonth();const subs=cfg().subjects;
+ a.innerHTML='<div class="wrap"><div class="hero"><h1>Журнали электронии омӯзгор</h1><p class="mut" style="margin:0">'+fmt(new Date())+' · '+['Якшанбе','Душанбе','Сешанбе','Чоршанбе','Панҷшанбе','Ҷумъа','Шанбе'][new Date().getDay()]+'</p></div>'
+ +(cfg().sample?'<p class="note" style="margin:-6px 0 14px">Омӯзгор, курс ва хонандагони ҳозира — намуна (рамзи омӯзгор 1111, роҳбар 0000); роҳбар онҳоро иваз ё нест мекунад.</p>':'')
+ +monthPicker()
+ +(cfg().teachers.length?'<h2 class="sec">Омӯзгорон</h2><div class="tchs">'+cfg().teachers.map(t=>{const n=tStats(t,mon).total;return'<button class="tch" data-t="'+esc(t.id)+'"><span class="av">'+esc((t.name||'?').trim()[0]||'?')+'</span><span><b>'+esc(t.name)+'</b><span class="note" style="display:block">'+esc((t.subjects||[]).map(x=>subjOf(x).name).join(', ')||'фан нест')+'</span></span></button>'}).join('')+'</div>':'')
+ +'<h2 class="sec">Фанни худро интихоб кунед</h2>'
+ +'<div class="subj">'+subs.map(s=>{const cs=coursesOf(s.id).filter(c=>hasMonth(c,mon));return'<button class="sc" data-s="'+esc(s.id)+'"><div class="ic">'+esc(s.ab||s.name[0])+'</div><div><h3>'+esc(s.name)+'</h3><div class="mut" style="font-size:14px;margin-top:4px">'+cdefsOf(s.id).length+' курс · '+cs.length+' гурӯҳ · '+cs.reduce((n,c)=>n+(c.students||[]).filter(x=>activeIn(x,mon)).length,0)+' хонанда дар '+MON[+mon.slice(5)-1]+'</div><div class="lock" style="margin-top:6px">Даромад бо рамзи омӯзгор</div></div></button>'}).join('')+'</div>'
+ +'<div class="row" style="margin-top:26px"><button class="btn ghost" id="to-admin">Панели роҳбар'+(unread()?' <span class="cnt">'+unread()+' огоҳии нав</span>':'')+'</button><button class="btn lite" id="to-set">Танзимот</button></div>'
+ +'</div>';
+ a.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>lock({type:'subj',id:b.dataset.s}));
+ a.querySelectorAll('.tch').forEach(b=>b.onclick=()=>teacherInfo(cfg().teachers.find(t=>t.id===b.dataset.t),mon));
+ a.querySelector('#to-admin').onclick=()=>lock({type:'admin'});
+ a.querySelector('#to-set').onclick=()=>go('set');
+ bindPicker(a,()=>vHome(a));
+}
+function tStats(t,mon){const gs=Object.values(S.courses).filter(g=>g.teacher===t.id&&hasMonth(g,mon)).map(g=>({g,n:(g.students||[]).filter(x=>activeIn(x,mon)).length}));return{gs,total:gs.reduce((a,x)=>a+x.n,0)}}
+function teacherInfo(t,mon){if(!t)return;const x=tStats(t,mon);
+ modal('<h2>'+esc(t.name)+'</h2><p class="mut" style="margin:-6px 0 14px">'+monName(mon)+'</p><div class="big"><b>'+x.total+'</b> хонанда</div>'
+ +(x.gs.length?'<table class="tt" style="margin-top:12px"><thead><tr><th>Фан · курс · гурӯҳ</th><th style="text-align:right">Хонанда</th></tr></thead><tbody>'+x.gs.map(y=>'<tr><td>'+esc(subjOf(y.g.subject).name)+' · '+esc(cName(y.g))+' · <b>'+esc(y.g.group)+'</b></td><td style="text-align:right;font-weight:700">'+y.n+'</td></tr>').join('')+'</tbody></table>':'<p class="mut">Дар ин моҳ ба ин омӯзгор гурӯҳ вобаста нашудааст. Гурӯҳро дар «Танзими гурӯҳ» ба омӯзгор вобаста кунед.</p>')
+ +'<div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn" data-x>Пӯшидан</button></div>')}
+function monthPicker(){const m=ensureMonth(),y=+m.slice(0,4),cy=new Date().getFullYear();const ys=[];for(let i=Math.min(cy-1,y);i<=Math.max(cy+2,y);i++)ys.push(i);
+ return'<div class="card mp"><div class="row" style="justify-content:space-between"><h2 style="font-size:20px">Моҳи корӣ: <span style="color:var(--B)">'+monName(m)+'</span></h2><div class="row" style="flex-wrap:nowrap"><button class="btn lite sm" data-step="-1" aria-label="Моҳи гузашта">‹</button><select id="mp-y" aria-label="Сол" style="width:110px">'+ys.map(v=>'<option'+(v===y?' selected':'')+'>'+v+'</option>').join('')+'</select><button class="btn lite sm" data-step="1" aria-label="Моҳи оянда">›</button></div></div><div class="mgrid">'+MON.map((n,i)=>'<button class="chip'+(+m.slice(5)===i+1?' on':'')+'" data-mo="'+pad2(i+1)+'">'+n+'</button>').join('')+'</div><p class="note" style="margin:8px 0 0">Ҳамаи журналҳо, дарсҳо ва рӯйхати хонандагон мувофиқи ҳамин моҳ нишон дода мешаванд.</p></div>'}
+function bindPicker(a,re){const y=a.querySelector('#mp-y');if(!y)return;y.onchange=()=>{setMonth(y.value+'-'+st.month.slice(5));re()};
+ a.querySelectorAll('[data-mo]').forEach(b=>b.onclick=()=>{setMonth(st.month.slice(0,4)+'-'+b.dataset.mo);re()});
+ a.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>{let[yy,mm]=st.month.split('-').map(Number);mm+=+b.dataset.step;if(mm<1){mm=12;yy--}if(mm>12){mm=1;yy++}setMonth(yy+'-'+pad2(mm));re()})}
+
+
+/* ---------- Фан: рӯйхати курсҳо ---------- */
+const cdefsOf=sid=>(cfg().courses||[]).filter(c=>c.subject===sid).sort((a,b)=>a.name.localeCompare(b.name,'ru',{numeric:true}));
+const cdefOf=id=>(cfg().courses||[]).find(c=>c.id===id);
+const groupsOf=cid=>Object.values(S.courses).filter(g=>g.cdef===cid).sort((a,b)=>String(a.group).localeCompare(String(b.group),'ru',{numeric:true}));
+const cName=g=>{const d=cdefOf(g.cdef);return d?d.name:''};
+function vSubj(a){const s=subjOf(st.subj);const cs=cdefsOf(st.subj);
+ a.innerHTML='<div class="wrap"><div class="hero"><h1>'+esc(s.name)+'</h1><p class="mut" style="margin:0">Курсро интихоб кунед</p></div>'
+ +'<div class="cc">'+cs.map(c=>{const gs=groupsOf(c.id);return'<button class="sc" data-d="'+esc(c.id)+'" style="min-height:0"><div class="row" style="justify-content:space-between"><h3>'+esc(c.name)+'</h3><span class="tag">'+gs.length+' гурӯҳ</span></div>'
+  +'<div class="mut" style="font-size:14px">'+gs.reduce((n,g)=>n+(g.students||[]).filter(x=>activeIn(x,ensureMonth())).length,0)+' хонанда дар '+monName(ensureMonth())+(gs.length?' · '+gs.map(g=>esc(g.group)).join(', '):'')+'</div>'
+  +'<div class="note" style="margin:0">'+((c.materials||[]).length?'Китоб: '+c.materials.map(m=>esc(m.title)).join('; '):'Китоб ҳоло нишон дода нашудааст')+'</div></button>'}).join('')
+ +'<button class="sc" id="add-c" style="min-height:150px;place-items:center;border-top-color:var(--line);text-align:center"><div><div class="ic" style="margin:0 auto 10px">+</div><h3>Курси нав</h3></div></button></div></div>';
+ a.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>go('cdef',{cdef:b.dataset.d}));
+ a.querySelector('#add-c').onclick=()=>cdefForm(null);
+}
+/* нест кардан ва огоҳӣ ба роҳбар */
+function logDel(type,d,gs){const C=cfg();C.trash=C.trash||[];
+ C.trash.unshift({id:'x-'+uid(),type,time:Date.now(),who:st.user?st.user.name:'—',subject:d.subject,cdef:JSON.parse(JSON.stringify(d)),groups:JSON.parse(JSON.stringify(gs)),read:false});S.saveConfig()}
+function delCourse(d){const gs=groupsOf(d.id);ask('Курси «'+d.name+'»'+(gs.length?' бо '+gs.length+' гурӯҳ ва журналҳояшон':'')+' нест шавад? Роҳбар огоҳ карда мешавад ва метавонад онро барқарор кунад.','Нест кардан',()=>{logDel('course',d,gs);gs.forEach(g=>S.del(g));cfg().courses=cfg().courses.filter(c=>c.id!==d.id);S.saveConfig();toast('Курс нест карда шуд');go('subj')},1)}
+function delGroup(c){ask('«'+c.group+'» ('+cName(c)+') бо тамоми журналаш нест шавад? Роҳбар огоҳ карда мешавад ва метавонад онро барқарор кунад.','Нест кардан',async()=>{logDel('group',cdefOf(c.cdef)||{id:c.cdef,subject:c.subject,name:'',materials:[]},[c]);await S.del(c);toast('Гурӯҳ нест карда шуд');go('cdef',{cdef:c.cdef})},1)}
+const unread=()=>(cfg().trash||[]).filter(x=>!x.read).length;
+function cdefForm(d){const nw=!d;const n=cdefsOf(st.subj).length+1;
+ modal('<h2>'+(nw?'Курси нав':'Номи курс')+'</h2><label class="f">Номи курс<input id="cd-n" value="'+esc(nw?'Курси '+n:d.name)+'"></label>'
+ +'<div class="row" style="justify-content:space-between;margin-top:18px">'+(nw?'<span></span>':'<button class="btn red" id="cd-del">Нест кардани курс</button>')+'<div class="row"><button class="btn lite" data-x>Бекор</button><button class="btn" id="cd-ok">Сабт</button></div></div>',m=>{
+  m.querySelector('#cd-ok').onclick=()=>{const v=m.querySelector('#cd-n').value.trim();if(!v){toast('Номро нависед');return}
+   if(nw){d={id:'k-'+uid(),subject:st.subj,name:v,materials:[]};(cfg().courses=cfg().courses||[]).push(d)}else d.name=v;
+   S.saveConfig();closeModal();toast('Сабт шуд');go('cdef',{cdef:d.id})};
+  const x=m.querySelector('#cd-del');if(x)x.onclick=()=>{closeModal();delCourse(d)}})}
+
+/* ---------- Курс: китобҳо ва гурӯҳҳо ---------- */
+function vCdef(a){const d=cdefOf(st.cdef);if(!d){go('subj');return}const gs=groupsOf(d.id);
+ a.innerHTML='<div class="wrap"><div class="row" style="justify-content:space-between;align-items:flex-end"><div class="hero" style="margin:0"><span class="tag" style="justify-self:start">'+esc(subjOf(d.subject).name)+'</span><h1>'+esc(d.name)+'</h1><p class="mut" style="margin:0">Гурӯҳро интихоб кунед</p></div><div class="row"><button class="btn ghost sm" id="cd-e">Номи курс</button><button class="btn red sm" id="cd-x">Нест кардани курс</button></div></div>'
+ +'<h2 class="sec">Гурӯҳҳо</h2><div class="cc">'+gs.map(c=>{const ds=dates(c),f=filled(c),n=Math.min(curLesson(c),ds.length),t=teacherOf(c.teacher);
+  return'<button class="sc" data-c="'+esc(c.id)+'" style="min-height:0"><div class="row" style="justify-content:space-between"><h3>'+esc(c.group)+'</h3><span class="tag">'+(c.students||[]).filter(x=>activeIn(x,ensureMonth())).length+' хонанда</span></div>'+(hasMonth(c,ensureMonth())?'':'<div class="note" style="margin:0">Дар '+monName(ensureMonth())+' дарс надорад</div>')
+  +'<div class="mut" style="font-size:14px">'+(t?esc(t.name)+'<br>':'')+'Оғоз: '+fmt(parse(c.start))+' · '+(c.days||[]).map(x=>DAYS[x]).join(', ')+(c.time?' · '+esc(c.time):'')+'<br>WhatsApp: '+(c.waLink||c.waChat?'пайваст аст':'пайваст нашудааст')+'</div>'
+  +'<div><div class="row" style="justify-content:space-between;font-size:13px;margin-bottom:5px"><span>Пуршуда: '+f+' аз '+ds.length+' дарс</span><span>Навбатӣ: дарси '+(n||1)+'</span></div><div class="bar"><i style="width:'+(ds.length?Math.round(f/ds.length*100):0)+'%"></i></div></div></button>'}).join('')
+ +'<button class="sc" id="add-g" style="min-height:150px;place-items:center;border-top-color:var(--line);text-align:center"><div><div class="ic" style="margin:0 auto 10px">+</div><h3>Гурӯҳи нав</h3></div></button></div>'
+ +'<h2 class="sec">Китобҳо ва маводҳои курс</h2><div id="mat"></div></div>';
+ a.querySelector('#cd-e').onclick=()=>cdefForm(d);a.querySelector('#cd-x').onclick=()=>delCourse(d);
+ a.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>go('course',{course:b.dataset.c,tab:'les'}));
+ a.querySelector('#add-g').onclick=()=>courseForm(null);
+ tMat(a.querySelector('#mat'),d,()=>vCdef(a))}
+
+function courseForm(c){const nw=!c;const d=cdefOf(nw?st.cdef:c.cdef);const n=groupsOf(d.id).length+1;
+ c=c?JSON.parse(JSON.stringify(c)):{id:'g-'+uid(),subject:d.subject,cdef:d.id,group:'Гурӯҳи '+n,teacher:isDir()?'':st.user.id,start:ymd(new Date()),days:[1,3,5],count:24,time:'',students:[],les:{},marks:{},waLink:'',waChat:''};
+ const tch=cfg().teachers.filter(t=>(t.subjects||[]).includes(c.subject));
+ modal('<h2>'+(nw?'Гурӯҳи нав':'Танзими гурӯҳ')+' · '+esc(d.name)+'</h2><div class="grid">'
+ +'<label class="f">Номи гурӯҳ<input id="cf-g" value="'+esc(c.group)+'" placeholder="масалан: Гурӯҳи субҳ"></label>'
+ +'<div class="row" style="flex-wrap:nowrap"><label class="f" style="flex:1">Санаи оғоз<input type="date" id="cf-s" value="'+esc(c.start)+'"></label><label class="f" style="flex:1">Вақт<input type="time" id="cf-t" value="'+esc(c.time)+'"></label></div>'
+ +'<div class="f" style="display:grid;gap:5px;font-size:14px;color:var(--mut);font-weight:600">Рӯзҳои дарс<div class="chips" id="cf-d">'+[1,2,3,4,5,6,0].map(x=>'<button type="button" class="chip'+(c.days.includes(x)?' on':'')+'" data-d="'+x+'">'+DAYS[x]+'</button>').join('')+'</div></div>'
+ +'<label class="f">Шумораи дарсҳо<input type="number" min="1" max="200" id="cf-c" value="'+esc(c.count)+'"></label>'
+ +(isDir()?'<label class="f">Омӯзгор<select id="cf-tc"><option value="">—</option>'+tch.map(t=>'<option value="'+esc(t.id)+'"'+(t.id===c.teacher?' selected':'')+'>'+esc(t.name)+'</option>').join('')+'</select></label>':'')
+ +'</div><div class="row" style="justify-content:space-between;margin-top:18px">'+(nw?'<span></span>':'<button class="btn red" id="cf-del">Нест кардани гурӯҳ</button>')+'<div class="row"><button class="btn lite" data-x>Бекор</button><button class="btn" id="cf-ok">Сабт</button></div></div>',m=>{
+  m.querySelector('#cf-d').onclick=e=>{const b=e.target.closest('.chip');if(b)b.classList.toggle('on')};
+  m.querySelector('#cf-ok').onclick=()=>{c.group=m.querySelector('#cf-g').value.trim()||c.group;c.start=m.querySelector('#cf-s').value||c.start;c.time=m.querySelector('#cf-t').value;
+   c.days=[...m.querySelectorAll('#cf-d .on')].map(b=>+b.dataset.d);if(!c.days.length){toast('Ақаллан як рӯзро интихоб кунед');return}
+   c.count=Math.max(1,Math.min(200,+m.querySelector('#cf-c').value||24));const tc=m.querySelector('#cf-tc');if(tc)c.teacher=tc.value;
+   S.saveCourse(c);closeModal();toast('Сабт шуд');nw?go('course',{course:c.id,tab:'stu'}):render()};
+  const x=m.querySelector('#cf-del');if(x)x.onclick=()=>{closeModal();delGroup(S.courses[c.id]||c)}})}
+
+/* ---------- Гурӯҳ ---------- */
+function matsHTML(d,edit){const ms=(d&&d.materials)||[];return'<div class="mats"><span class="note" style="font-weight:600">Китоб ва маводҳо:</span>'+(ms.length?ms.map((m,i)=>'<span class="mat"><i class="book'+(i%2?' a':'')+'"></i><span><b>'+esc(m.title)+'</b>'+(m.note?' <span class="mut">· '+esc(m.note)+'</span>':'')+'</span></span>').join(''):'<span class="note">ҳоло нишон дода нашудааст</span>')+(edit?'<button class="btn ghost sm" id="mat-e">Тағйир додан</button>':'')+'</div>'}
+function vCourse(a){const c=S.courses[st.course];if(!c){go('subj');return}const d=cdefOf(c.cdef);st.cdef=c.cdef;
+ const tabs=[['les','Дарсҳо'],['jr','Журнал'],['stu','Хонандагон'],['wa','WhatsApp-и гурӯҳ']];
+ a.innerHTML='<div class="wrap"><div class="row" style="justify-content:space-between;align-items:flex-end"><div class="hero" style="margin:0"><span class="tag" style="justify-self:start">'+esc(subjOf(c.subject).name)+' · '+esc(cName(c))+'</span><h1>'+esc(c.group)+'</h1><p class="mut" style="margin:0">Оғоз: '+fmt(parse(c.start))+' · '+(c.days||[]).map(x=>DAYS[x]).join(', ')+(c.time?' · '+esc(c.time):'')+' · '+c.count+' дарс</p></div><div class="row"><button class="btn ghost sm" id="c-edit">Танзими гурӯҳ</button><button class="btn red sm" id="c-x">Нест кардани гурӯҳ</button></div></div>'
+ +'<div style="margin-top:14px">'+matsHTML(d,1)+'</div>'
+ +'<div class="tabs">'+tabs.map(t=>'<button data-t="'+t[0]+'" class="'+(st.tab===t[0]?'on':'')+'">'+t[1]+'</button>').join('')+'</div><div id="tab"></div></div>';
+ a.querySelector('#c-edit').onclick=()=>courseForm(c);a.querySelector('#c-x').onclick=()=>delGroup(c);
+ a.querySelector('#mat-e').onclick=()=>matModal(d,()=>vCourse(a));
+ a.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{st.tab=b.dataset.t;vCourse(a)});
+ const T=a.querySelector('#tab');({les:tLes,jr:tJr,stu:tStu,wa:tWa}[st.tab]||tLes)(T,c)}
+
+function tLes(T,c){const ds=dates(c),cur=curLesson(c),mon=ensureMonth();
+ T.innerHTML=(hasMonth(c,mon)?'':'<div class="card">Дар '+monName(mon)+' ин гурӯҳ дарс надорад. Моҳи дигарро дар саҳифаи асосӣ интихоб кунед.</div>')+'<div class="lg">'+ds.map((d,i)=>[d,i]).filter(([d])=>ymd(d).slice(0,7)===mon).map(([d,i])=>{const n=i+1,l=(c.les||{})[n]||{};return'<button class="lt'+(l.topic?' done':'')+(n===cur?' now':'')+'" data-n="'+n+'"><b>Дарси '+n+'</b><span style="font-size:13px;font-weight:600">'+DAYS[d.getDay()]+', '+fmt(d)+'</span><span class="t">'+(l.topic?esc(l.topic):'<i>мавзӯъ нест</i>')+'</span></button>'}).join('')+'</div>';
+ T.querySelectorAll('.lt').forEach(b=>b.onclick=()=>go('les',{les:+b.dataset.n}))}
+
+
+/* журнал (ҷадвал) */
+/* ---- моҳҳо ---- */
+const MON=['Январ','Феврал','Март','Апрел','Май','Июн','Июл','Август','Сентябр','Октябр','Ноябр','Декабр'];
+const monName=k=>{const[y,m]=k.split('-');return MON[+m-1]+' '+y};
+function monthsOf(c){const o=[];dates(c).forEach(d=>{const k=ymd(d).slice(0,7);if(!o.includes(k))o.push(k)});return o}
+const MKEY='bikhon-month';
+function monthIdx(c,m){return dates(c).map((d,i)=>[ymd(d),i+1]).filter(x=>x[0].slice(0,7)===m)}
+function ensureMonth(){if(!st.month)st.month=lsGet(MKEY)||ymd(new Date()).slice(0,7);return st.month}
+function setMonth(m){st.month=m;lsSet(MKEY,m)}
+const mo=v=>v?String(v).slice(0,7):'';
+const activeIn=(s,m)=>(!s.from||mo(s.from)<=m)&&(!s.to||mo(s.to)>=m);
+const isActive=(s,day)=>activeIn(s,day.slice(0,7));
+const hasMonth=(c,m)=>dates(c).some(d=>ymd(d).slice(0,7)===m);
+const prevM=m=>{let[y,x]=m.split('-').map(Number);x--;if(!x){x=12;y--}return y+'-'+pad2(x)};
+let curSet=null;
+function stats(c,sid,set){const m=(c.marks||{})[sid]||{};let p=0,t=0,g=0,gn=0;for(const k in m){if(set&&!set.has(+k))continue;const v=m[k];t++;if(v==='-')continue;p++;if(v!=='+'){g+=+v;gn++}}return{p,t,avg:gn?(g/gn).toFixed(1):'—',pct:t?Math.round(p/t*100)+'%':'—'}}
+function cellCls(v){return v==='+'?'y':v==='-'?'n':v?'g':''}
+function cellTxt(v){return v==='-'?'−':(v||'')}
+function journal(c,curN,mon){const L=monthIdx(c,mon);curSet=new Set(L.map(x=>x[1]));
+ const stu=(c.students||[]).filter(s=>activeIn(s,mon));
+ if(!stu.length)return'<div class="card">Дар '+monName(mon)+' хонанда нест. Дар бахши «Хонандагон» илова кунед.</div>';
+ return'<div class="scroll card" style="padding:0;max-height:70vh;overflow:auto" id="jwrap"><table class="jt" id="jt"><thead><tr><th class="num">№</th><th class="nm">Ному насаби хонанда</th>'
+ +L.map(([d,n])=>'<th class="'+(n===curN?'cur':'')+'"><button data-go="'+n+'" title="Дарси '+n+'">'+n+'<br>'+d.slice(8)+'.'+d.slice(5,7)+'</button></th>').join('')
+ +'<th>Ҳозир</th><th>Миёна</th></tr></thead><tbody>'
+ +stu.map((s,r)=>{const m=(c.marks||{})[s.id]||{},x=stats(c,s.id,curSet);return'<tr data-s="'+esc(s.id)+'"><td class="num">'+(r+1)+'</td><td class="nm">'+esc(s.name)+(s.from&&s.from.slice(0,7)===mon?' <span class="nb">нав</span>':'')+(s.to&&s.to.slice(0,7)===mon?' <span class="nb o">рафт</span>':'')+'</td>'
+  +L.map(([d,n])=>{const v=m[n];return'<td class="'+(n===curN?'cur':'')+'">'+(isActive(s,d)?'<button class="cell '+cellCls(v)+'" data-s="'+esc(s.id)+'" data-l="'+n+'" aria-label="'+esc(s.name)+', дарси '+n+'">'+esc(cellTxt(v))+'</button>':'<span class="cell off" title="Дар ин сана дар гурӯҳ набуд">·</span>')+'</td>'}).join('')
+  +'<td class="st" data-pc>'+x.pct+'</td><td class="st" data-av>'+x.avg+'</td></tr>'}).join('')+'</tbody></table></div>'
+ +'<p class="note">Ячейкаро пахш кунед: <b>+</b> ҳозир, <b>−</b> ғоиб ё баҳо (рақам). Аз клавиатура: + − 1…9, Backspace — тоза, тирчаҳо — гузаштан. «Ҳозир» ва «Миёна» — барои ҳамин моҳ.</p>'}
+function bindJournal(T,c,onChange){const tb=T.querySelector('#jt');if(!tb)return;
+ tb.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){go('les',{les:+g.dataset.go});return}const b=e.target.closest('.cell');if(b)openPick(c,b,onChange)});
+ tb.addEventListener('keydown',e=>{const b=e.target.closest('.cell');if(!b)return;let v=null;
+  if(e.key==='+'||e.key==='=')v='+';else if(e.key==='-')v='-';else if(/^[0-9]$/.test(e.key))v=e.key==='0'?'10':e.key;else if(e.key==='Backspace'||e.key==='Delete')v='';
+  else if(e.key.startsWith('Arrow')){e.preventDefault();const td=b.parentElement,tr=td.parentElement,ci=[...tr.children].indexOf(td);let t=null;
+   if(e.key==='ArrowRight')t=td.nextElementSibling;if(e.key==='ArrowLeft')t=td.previousElementSibling;if(e.key==='ArrowDown')t=tr.nextElementSibling&&tr.nextElementSibling.children[ci];if(e.key==='ArrowUp')t=tr.previousElementSibling&&tr.previousElementSibling.children[ci];
+   const nb=t&&t.querySelector('.cell');nb&&nb.focus();return}
+  else if(e.key==='Enter'){e.preventDefault();openPick(c,b,onChange);return}
+  if(v!==null){e.preventDefault();setMark(c,b.dataset.s,+b.dataset.l,v,b);onChange&&onChange();const tr=b.closest('tr').nextElementSibling;const nb=tr&&tr.children[b.parentElement.cellIndex].querySelector('.cell');nb&&nb.focus()}});
+ const cur=tb.querySelector('th.cur');if(cur){const w=T.querySelector('#jwrap');w.scrollLeft=Math.max(0,cur.offsetLeft-260)}}
+function setMark(c,sid,n,v,btn){c.marks=c.marks||{};c.marks[sid]=c.marks[sid]||{};if(v)c.marks[sid][n]=v;else delete c.marks[sid][n];
+ const l=(c.les=c.les||{})[n];if(l&&l.sent)l.changed=true;S.saveCourse(c);
+ if(btn){btn.className='cell '+cellCls(v);btn.textContent=cellTxt(v);const tr=btn.closest('tr'),x=stats(c,sid,curSet);tr.querySelector('[data-pc]').textContent=x.pct;tr.querySelector('[data-av]').textContent=x.avg}}
+function openPick(c,btn,onChange){const p=$('#pick');const s=(c.students||[]).find(x=>x.id===btn.dataset.s),n=+btn.dataset.l;
+ p.innerHTML='<div class="row" style="justify-content:space-between"><b>'+esc(s.name)+' · дарси '+n+'</b><button class="btn lite sm" data-v="x">Пӯшидан</button></div><div class="pg">'
+ +['+','-','2','3','4','5','1','10'].map(v=>'<button data-v="'+v+'" class="'+cellCls(v)+'">'+cellTxt(v)+'</button>').join('')+'</div>'
+ +'<div class="row" style="margin-top:10px;flex-wrap:nowrap"><input id="pk-n" type="number" inputmode="decimal" placeholder="Баҳои дигар (рақам)" style="flex:1"><button class="btn sm" data-v="n">OK</button><button class="btn lite sm" data-v="">Тоза</button></div>';
+ p.hidden=false;
+ p.onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;let v=b.dataset.v;if(v==='x'){p.hidden=true;btn.focus();return}
+  if(v==='n'){v=p.querySelector('#pk-n').value.trim();if(!v)return}
+  setMark(c,btn.dataset.s,n,v,btn);onChange&&onChange();p.hidden=true;
+  const tr=btn.closest('tr').nextElementSibling;const nb=tr&&tr.children[btn.parentElement.cellIndex].querySelector('.cell');if(nb){nb.focus();openPick(c,nb,onChange)}else btn.focus()}}
+function tJr(T,c){const m=ensureMonth();T.innerHTML=(hasMonth(c,m)?journal(c,curLesson(c),m):'<div class="card">Дар '+monName(m)+' ин гурӯҳ дарс надорад.</div>');bindJournal(T,c)}
+
+/* хонандагон: омӯзгор дар сари ҳар моҳ танзим мекунад */
+function tStu(T,c){const stu=c.students=c.students||[];const mon=ensureMonth();
+ const act=stu.filter(s=>activeIn(s,mon)),gone=stu.filter(s=>s.to&&mo(s.to)<mon),later=stu.filter(s=>s.from&&mo(s.from)>mon);
+ const row=(s,kind)=>{const i=s.id;const tag=mo(s.from)===mon?'<span class="nb">дар ин моҳ омад</span>':mo(s.to)===mon?'<span class="nb o">дар ин моҳ рафт</span>':'';
+  return'<tr><td style="min-width:180px"><input data-f="name" data-i="'+i+'" value="'+esc(s.name)+'"><div style="margin-top:4px">'+tag+'</div></td><td style="min-width:140px"><input data-f="phone" data-i="'+i+'" value="'+esc(s.phone||'')+'" inputmode="tel" placeholder="+992"></td>'
+  +'<td class="mut" style="white-space:nowrap">'+(s.from?monName(mo(s.from)):'аз оғози курс')+'</td><td class="mut" style="white-space:nowrap">'+(s.to?monName(mo(s.to)):'—')+'</td>'
+  +'<td style="white-space:nowrap">'+(kind==='act'&&!s.to?'<button class="btn lite sm" data-out="'+i+'">Аз курс рафт</button> ':'')+(s.to?'<button class="btn lite sm" data-back="'+i+'">Баргашт</button> ':'')+'<button class="btn lite sm" data-del="'+i+'" aria-label="Пурра нест кардан">✕</button></td></tr>'};
+ const tbl=(arr,kind)=>'<div class="scroll"><table class="tt"><thead><tr><th>Ному насаб</th><th>Телефони волидайн</th><th>Омад</th><th>Рафт</th><th></th></tr></thead><tbody>'+arr.map(s=>row(s,kind)).join('')+'</tbody></table></div>';
+ T.innerHTML='<div class="card"><h3 style="margin-bottom:10px">Хонандагони нав дар '+monName(mon)+'</h3><label class="f">Ҳар сатр — як хонанда<textarea id="s-new" placeholder="Алиев Ҷамшед&#10;Бобоева Нигина"></textarea></label><div class="row" style="margin-top:10px"><button class="btn" id="s-add">Илова ба '+monName(mon)+'</button><button class="btn lite" id="s-sort">Аз рӯи алифбо</button></div></div>'
+ +'<div class="card" style="margin-top:14px"><h3 style="margin-bottom:6px">Хонандагони '+monName(mon)+' · '+act.length+' нафар</h3>'+(act.length?tbl(act,'act'):'<p class="mut">Дар ин моҳ хонанда нест.</p>')+'</div>'
+ +(gone.length?'<details class="card" style="margin-top:14px"><summary style="font-weight:700;cursor:pointer;min-height:32px">Пеш аз ин моҳ рафтаанд · '+gone.length+'</summary>'+tbl(gone,'gone')+'</details>':'')
+ +(later.length?'<details class="card" style="margin-top:14px"><summary style="font-weight:700;cursor:pointer;min-height:32px">Баъд аз ин моҳ омадаанд · '+later.length+'</summary>'+tbl(later,'later')+'</details>':'');
+ T.querySelector('#s-add').onclick=()=>{const Ls=T.querySelector('#s-new').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!Ls.length)return;c.students.push(...Ls.map(n=>({id:uid(),name:n,phone:'',from:mon})));S.saveCourse(c);tStu(T,c);toast(Ls.length+' хонанда ба '+monName(mon)+' илова шуд')};
+ T.querySelector('#s-sort').onclick=()=>{c.students.sort((a,b)=>a.name.localeCompare(b.name,'ru'));S.saveCourse(c);tStu(T,c)};
+ const byId=id=>(c.students||[]).find(x=>x.id===id);
+ T.querySelectorAll('input[data-f]').forEach(inp=>inp.onchange=()=>{const x=byId(inp.dataset.i);if(!x)return;x[inp.dataset.f]=inp.value.trim();S.saveCourse(c)});
+ T.querySelectorAll('[data-out]').forEach(b=>b.onclick=()=>{const s=byId(b.dataset.out);if(!s)return;const pm=prevM(mon);const canPrev=!s.from||mo(s.from)<=pm;
+  modal('<h2>«'+esc(s.name)+'» аз курс рафт</h2><div class="grid">'
+  +'<button class="btn" id="o-in">Дар давоми '+monName(mon)+' рафт</button><p class="note" style="margin:-6px 0 0">Дар журнали '+monName(mon)+' мемонад, аз моҳи оянда нишон дода намешавад.</p>'
+  +(canPrev?'<button class="btn lite" id="o-before">Дар '+monName(mon)+' умуман наомад</button><p class="note" style="margin:-6px 0 0">Аз журнали '+monName(mon)+' хориҷ мешавад; моҳҳои пешин боқӣ мемонанд.</p>':'')
+  +'</div><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn lite" data-x>Бекор</button></div>',m=>{
+   m.querySelector('#o-in').onclick=()=>{s.to=mon;S.saveCourse(c);closeModal();tStu(T,c);toast('Сабт шуд')};
+   const ob=m.querySelector('#o-before');if(ob)ob.onclick=()=>{s.to=pm;S.saveCourse(c);closeModal();tStu(T,c);toast('Сабт шуд')}})});
+ T.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{const s=byId(b.dataset.back);if(!s)return;delete s.to;S.saveCourse(c);tStu(T,c);toast('Хонанда баргардонда шуд')});
+ T.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const s=byId(b.dataset.del);if(!s)return;ask('«'+s.name+'» пурра нест шавад? Ҳамаи баҳоҳояш низ нест мешаванд. Агар хонанда танҳо рафта бошад, «Аз курс рафт»-ро истифода баред.','Пурра нест кардан',()=>{c.students.splice(c.students.indexOf(s),1);delete c.marks[s.id];S.saveCourse(c);tStu(T,c)},1)})}
+
+/* маводҳо (китобҳо) — омӯзгор тағйир медиҳад */
+function tMat(T,d,re){const ms=d.materials=d.materials||[];
+ T.innerHTML='<div class="card"><p class="note" style="margin:0 0 12px">Китобу маводҳое, ки дар ин курс истифода мешаванд. Онҳо дар ҳамаи гурӯҳҳо ва дар саҳифаи ҳар дарс нишон дода мешаванд.</p>'
+ +'<div class="scroll"><table class="tt"><thead><tr><th>Номи китоб / мавод</th><th>Навъ</th><th>Шарҳ (муаллиф, нашр, бобҳо)</th><th></th></tr></thead><tbody>'
+ +ms.map((m,i)=>'<tr><td style="min-width:200px"><input data-f="title" data-i="'+i+'" value="'+esc(m.title)+'"></td><td style="min-width:140px"><select data-f="kind" data-i="'+i+'">'+['Китоб','Дафтари машқ','Дастур','Аудио','Видео','Сомона','Дигар'].map(k=>'<option'+(k===m.kind?' selected':'')+'>'+k+'</option>').join('')+'</select></td><td style="min-width:160px"><input data-f="note" data-i="'+i+'" value="'+esc(m.note||'')+'"></td><td><button class="btn lite sm" data-del="'+i+'" aria-label="Нест кардан">✕</button></td></tr>').join('')
+ +'</tbody></table></div>'+(ms.length?'':'<p class="mut">Ҳоло китоб илова нашудааст.</p>')+'<div class="row" style="margin-top:12px;flex-wrap:nowrap"><input id="m-new" placeholder="Номи китоб ё мавод" style="flex:1"><button class="btn" id="m-add">Илова</button></div></div>';
+ T.querySelector('#m-add').onclick=()=>{const v=T.querySelector('#m-new').value.trim();if(!v)return;ms.push({id:uid(),title:v,kind:'Китоб',note:''});S.saveConfig();re()};
+ T.querySelector('#m-new').onkeydown=e=>{if(e.key==='Enter')T.querySelector('#m-add').click()};
+ T.querySelectorAll('[data-f]').forEach(x=>x.onchange=()=>{ms[x.dataset.i][x.dataset.f]=x.value.trim();S.saveConfig()});
+ T.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ms.splice(b.dataset.del,1);S.saveConfig();re()})}
+function matModal(d,after){modal('<h2>Китобҳо · '+esc(d.name)+'</h2><div id="mm"></div><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" id="mm-ok">Тайёр</button></div>',m=>{
+ const re=()=>tMat(m.querySelector('#mm'),d,re);re();m.querySelector('#mm-ok').onclick=()=>{closeModal();after()}})}
+
+
+/* WhatsApp */
+const greenOn=()=>cfg().green&&cfg().green.id&&cfg().green.token;
+function tWa(T,c){
+ T.innerHTML='<div class="card grid"><h3>WhatsApp-и падару модарони «'+esc(c.group)+'»</h3><p class="note" style="margin:0">Ҳар гурӯҳ гурӯҳи WhatsApp-и худро дорад — баҳо ва ҳозиру ғоиби ҳамин гурӯҳ танҳо ба ҳамин ҷо фиристода мешавад.</p>'
+ +'<label class="f">Пайванди даъвати гурӯҳ (chat.whatsapp.com/...)<input id="w-l" value="'+esc(c.waLink||'')+'" placeholder="https://chat.whatsapp.com/..."></label>'
+ +'<label class="f">ID-и гурӯҳ барои ирсоли худкор (Green-API, масалан 120363…@g.us)<input id="w-c" value="'+esc(c.waChat||'')+'" placeholder="ихтиёрӣ"></label>'
+ +'<div class="row"><button class="btn" id="w-s">Сабт</button>'+(c.waLink&&/^https:\/\//.test(c.waLink)?'<a class="btn ghost" href="'+esc(c.waLink)+'" target="_blank" rel="noopener">Кушодани гурӯҳ</a>':'')+'</div>'
+ +'<div class="note" style="line-height:1.6"><b>Чӣ тавр кор мекунад.</b> Баъди пур кардани журнал омӯзгор «Ба падару модарон фиристодан»-ро пахш мекунад, матни паёмро мебинад ва иҷозат медиҳад. '
+ +(greenOn()?'Ирсоли худкор фаъол аст: агар ID-и гурӯҳ дар боло бошад, паём бевосита ба гурӯҳ меравад.':'Ирсоли худкор ҳоло фаъол нест: паём нусхабардорӣ шуда, WhatsApp кушода мешавад ва омӯзгор гурӯҳро интихоб мекунад. Барои ирсоли пурра худкор роҳбар дар «Панели роҳбар» калидҳои Green-API-ро ворид мекунад.')+'</div></div>';
+ T.querySelector('#w-s').onclick=()=>{c.waLink=T.querySelector('#w-l').value.trim();c.waChat=T.querySelector('#w-c').value.trim();S.saveCourse(c);toast('Сабт шуд');tWa(T,c)}}
+
+function waText(c,n){const d=dates(c)[n-1],l=(c.les||{})[n]||{},t=teacherOf(c.teacher);
+ const lines=(c.students||[]).filter(s=>!d||isActive(s,ymd(d))).map((s,i)=>{const v=((c.marks||{})[s.id]||{})[n];return(i+1)+'. '+s.name+' — '+(v==='-'?'ғоиб':v==='+'?'ҳозир':v?'ҳозир, баҳо: '+v:'қайд нашудааст')});
+ return'*БИХОН — Дониш, умеди фардо*\n'+subjOf(c.subject).name+' · '+cName(c)+' · '+c.group+'\n*Дарси '+n+'* — '+(d?fmt(d):'')+'\n\n*Мавзӯъ:* '+(l.topic||'—')+'\n*Вазифаи хонагӣ:* '+(l.hw||'—')+'\n\n*Ҳозиру ғоиб ва баҳо:*\n'+lines.join('\n')+'\n\nОмӯзгор: '+(t?t.name:st.user.name)}
+function sendWa(c,n){const msg=waText(c,n);const auto=greenOn()&&c.waChat;
+ modal('<h2>Ба падару модарон фиристодан</h2><p class="mut" style="margin-top:-6px">Матнро тафтиш кунед; метавонед онро тағйир диҳед.</p><textarea id="wa-t" style="min-height:260px;font-size:15px">'+esc(msg)+'</textarea>'
+ +'<p class="note">'+(auto?'Паём бевосита ба гурӯҳи пайвастшуда фиристода мешавад.':'Паём нусхабардорӣ мешавад ва WhatsApp кушода мешавад — гурӯҳи падару модаронро интихоб кунед.')+'</p>'
+ +'<div class="row" style="justify-content:flex-end"><button class="btn lite" data-x>Бекор</button>'+(auto?'<button class="btn acc" id="wa-go">Иҷозат медиҳам — фиристодан</button>':'<button class="btn lite" id="wa-cp">Нусха</button><a class="btn acc" id="wa-open" target="_blank" rel="noopener" href="#">Иҷозат медиҳам — WhatsApp</a>')+'</div>',m=>{
+  const ta=m.querySelector('#wa-t');const done=()=>{c.les[n]=Object.assign(c.les[n]||{},{sent:Date.now(),changed:false});S.saveCourse(c)};
+  if(auto)m.querySelector('#wa-go').onclick=async e=>{e.target.disabled=true;e.target.textContent='Фиристода мешавад…';
+   try{const g=cfg().green;const r=await fetch('https://api.green-api.com/waInstance'+encodeURIComponent(g.id)+'/sendMessage/'+encodeURIComponent(g.token),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chatId:c.waChat,message:ta.value})});
+    if(!r.ok)throw new Error('HTTP '+r.status);done();closeModal();toast('Ба гурӯҳ фиристода шуд');render()}
+   catch(err){e.target.disabled=false;e.target.textContent='Иҷозат медиҳам — фиристодан';toast('Ирсоли худкор нашуд ('+(err.message||'шабака')+'). Матн нусха шуд — дастӣ фиристед.');try{copyText(ta.value)}catch(_){}}};
+  else{const a=m.querySelector('#wa-open');const upd=()=>a.href='https://wa.me/?text='+encodeURIComponent(ta.value);upd();ta.oninput=upd;
+   a.onclick=()=>{try{copyText(ta.value).catch(()=>{})}catch(_){}done();setTimeout(()=>{closeModal();render()},300)};
+   m.querySelector('#wa-cp').onclick=async()=>{try{await copyText(ta.value);toast('Нусха шуд')}catch(_){ta.select();toast('Матнро интихоб карда нусха гиред')}}}})}
+
+/* ---------- Дарс ---------- */
+function insHTML(d,k){const ms=(d&&d.materials)||[];return ms.length?'<div class="row" style="gap:6px;margin-top:8px"><span class="note">Илова аз китоб:</span>'+ms.map(m=>'<button type="button" class="chip" data-ins="'+k+'" data-v="'+esc(m.title)+'">+ '+esc(m.title)+'</button>').join('')+'</div>':''}
+function vLes(a){const c=S.courses[st.course];if(!c){go('subj');return}const ds=dates(c),n=st.les,d=ds[n-1];if(!d){go('course');return}
+ c.les=c.les||{};const l=c.les[n]||{topic:'',hw:''};
+ const L=()=>c.les[n]||(c.les[n]={});
+ const sentTag=()=>{const l=L();return l.sent?(l.changed?'<span class="sent ch">Пас аз ирсол тағйир ёфт — дубора фиристед</span>':'<span class="sent ok">Фиристода шуд: '+fmt(new Date(l.sent))+' '+pad2(new Date(l.sent).getHours())+':'+pad2(new Date(l.sent).getMinutes())+'</span>'):''};
+ a.innerHTML='<div class="wrap"><div class="row" style="justify-content:space-between;align-items:flex-end"><div class="hero" style="margin:0"><span class="tag" style="justify-self:start">'+esc(subjOf(c.subject).name)+' · '+esc(cName(c))+' · '+esc(c.group)+'</span><h1>Дарси '+n+'</h1><p class="mut" style="margin:0">'+['Якшанбе','Душанбе','Сешанбе','Чоршанбе','Панҷшанбе','Ҷумъа','Шанбе'][d.getDay()]+', '+fmt(d)+(c.time?' · '+esc(c.time):'')+'</p></div>'
+ +'<div class="row"><button class="btn lite sm" id="l-prev"'+(n<=1?' disabled':'')+'>‹ Дарси '+(n-1||'')+'</button><button class="btn lite sm" id="l-next"'+(n>=ds.length?' disabled':'')+'>Дарси '+(n+1)+' ›</button></div></div>'
+ +'<div style="margin:14px 0">'+matsHTML(cdefOf(c.cdef),1)+'</div>'
+ +'<div class="lhead"><div class="card"><label class="f">Мавзӯи нав<textarea id="l-t" class="grow" placeholder="Номи мавзӯъ — кӯтоҳ ё муфассал. Метавонед бахш ё саҳифаи китобро нависед, масалан: Unit 3 — Past Simple, саҳ. 24–26">'+esc(l.topic)+'</textarea></label>'+insHTML(cdefOf(c.cdef),'t')+'</div><div class="card"><label class="f">Вазифаи хонагӣ<textarea id="l-h" class="grow" placeholder="Вазифаи хонагӣ — кӯтоҳ ё муфассал, масалан: Workbook саҳ. 18, машқҳои 1–4; 10 калимаро ёд гиред">'+esc(l.hw)+'</textarea></label>'+insHTML(cdefOf(c.cdef),'h')+'</div></div>'
+ +'<div class="row" style="justify-content:space-between;margin:18px 0 10px"><h2 style="font-size:20px">Журнал</h2><div class="row"><button class="btn lite sm" id="l-all">Ҳама ҳозир (+)</button><span id="l-sent">'+sentTag()+'</span><button class="btn acc" id="l-wa">Ба падару модарон фиристодан</button></div></div>'
+ +'<div id="jbox"></div></div>';
+ setMonth(ymd(d).slice(0,7));const J=a.querySelector('#jbox');J.innerHTML='<p class="note" style="margin:0 0 6px">Журнали '+monName(st.month)+'</p>'+journal(c,n,st.month);const ref=()=>{a.querySelector('#l-sent').innerHTML=sentTag()};bindJournal(J,c,ref);
+ const sv=t=>{const l=L();if(!t||t.id==='l-t')l.topic=a.querySelector('#l-t').value;if(!t||t.id==='l-h')l.hw=a.querySelector('#l-h').value;if(l.sent)l.changed=true;S.saveCourse(c);ref()};
+ const grow=t=>{t.style.height='auto';t.style.height=Math.max(110,t.scrollHeight+4)+'px'};
+ a.querySelectorAll('.grow').forEach(t=>{grow(t);t.addEventListener('input',()=>{grow(t);sv(t)})});
+ a.querySelectorAll('[data-ins]').forEach(b=>b.onclick=()=>{const t=a.querySelector(b.dataset.ins==='t'?'#l-t':'#l-h');const add=b.dataset.v+', саҳ. ';const p=t.selectionStart??t.value.length;const pre=t.value.slice(0,p);const sep=pre&&!/\s$/.test(pre)?'\n':'';t.value=pre+sep+add+t.value.slice(p);t.focus();const q=(pre+sep+add).length;t.setSelectionRange(q,q);grow(t);sv(t)});
+ const me=a.querySelector('#mat-e');if(me)me.onclick=()=>matModal(cdefOf(c.cdef),()=>vLes(a));
+ a.querySelector('#l-prev').onclick=()=>go('les',{les:n-1});a.querySelector('#l-next').onclick=()=>go('les',{les:n+1});
+ a.querySelector('#l-all').onclick=()=>{(c.students||[]).filter(s=>isActive(s,ymd(d))).forEach(s=>{const v=((c.marks||{})[s.id]||{})[n];if(!v){const b=J.querySelector('.cell[data-s="'+CSS.escape(s.id)+'"][data-l="'+n+'"]');setMark(c,s.id,n,'+',b)}});ref();toast('Ҳамаи холиҳо «+» шуданд')};
+ a.querySelector('#l-wa').onclick=()=>{if(!(c.students||[]).some(s=>isActive(s,ymd(d)))){toast('Дар ин сана хонанда нест');return}sendWa(c,n)}}
+
+/* ---------- Танзимот ---------- */
+function vSet(a){const th=cfg().theme==='orange'?'orange':'blue';
+ const opt=[['blue','Кабуд','var(--B)','var(--O)'],['orange','Норинҷӣ','var(--O)','var(--B)']];
+ a.innerHTML='<div class="wrap"><div class="hero"><h1>Танзимот</h1></div><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">'
+ +'<div class="card grid"><h3>Ранги барнома</h3><p class="note" style="margin:0">Барнома танҳо бо се ранги логотипи БИХОН кор мекунад: кабуд, норинҷӣ ва сафед. Ранги асосиро интихоб кунед.</p><div class="sw">'+opt.map(o=>'<button class="swb'+(th===o[0]?' on':'')+'" data-t="'+o[0]+'"><span><i style="background:'+o[2]+'"></i><i style="background:'+o[3]+'"></i><i style="background:#fff;box-shadow:inset 0 0 0 1px var(--line)"></i></span>'+o[1]+'</button>').join('')+'</div></div>'
+ +'<div class="card grid"><h3>Маълумот</h3><p style="margin:0">Барнома бе интернет кор мекунад: ҳамаи журналҳо дар ҳамин компютер нигоҳ дошта мешаванд.</p><p class="note" style="margin:0">Интернет танҳо барои ҳамоҳангсозӣ бо дигар дастгоҳҳо ва фиристодан ба WhatsApp лозим аст.</p><div class="row"><span class="tag" id="set-sync"></span><button class="btn sm" id="set-key">Рамзи марказ</button><button class="btn lite sm" id="set-now">Ҳамоҳанг кардан</button></div></div></div></div>';
+ a.querySelectorAll('.swb').forEach(b=>b.onclick=()=>{cfg().theme=b.dataset.t;S.saveConfig();vSet(a);applyTheme()});
+ a.querySelector('#set-sync').textContent=jrKey()?'Сервер: '+($('#sync').textContent||''):'Ба сервер пайваст нашудааст';a.querySelector('#set-key').onclick=keyModal;a.querySelector('#set-now').onclick=()=>SY.soon(10)}
+
+
+/* ---------- Панели роҳбар ---------- */
+function alertsHTML(){const T=cfg().trash||[];
+ return'<div class="card" style="margin-bottom:14px;border-top:6px solid var(--O)"><div class="row" style="justify-content:space-between;margin-bottom:6px"><h3>Огоҳиҳо: курс ва гурӯҳҳои несткардашуда</h3>'+(T.length?'<span class="tag">'+T.length+'</span>':'')+'</div>'
+ +(T.length?'<div class="scroll"><table class="tt"><thead><tr><th>Кай</th><th>Кӣ</th><th>Чӣ нест карда шуд</th><th></th></tr></thead><tbody>'+T.map((x,i)=>{const dt=new Date(x.time);const st_=x.groups.reduce((n,g)=>n+(g.students||[]).length,0);
+  return'<tr'+(x.read?'':' style="background:#fff3dc"')+'><td style="white-space:nowrap">'+fmt(dt)+' '+pad2(dt.getHours())+':'+pad2(dt.getMinutes())+(x.read?'':' <span class="nb o">нав</span>')+'</td><td>'+esc(x.who)+'</td><td><b>'+(x.type==='course'?'Курс: '+esc(x.cdef.name)+(x.groups.length?' ('+x.groups.length+' гурӯҳ)':''):'Гурӯҳ: '+esc(x.groups[0].group)+' · '+esc(x.cdef.name))+'</b><div class="note">'+esc(subjOf(x.subject).name)+' · '+st_+' хонанда</div></td><td style="white-space:nowrap"><button class="btn sm" data-rs="'+i+'">Барқарор кардан</button> <button class="btn lite sm" data-rm="'+i+'" aria-label="Пурра нест кардан">✕</button></td></tr>'}).join('')+'</tbody></table></div>'
+ :'<p class="mut" style="margin:0">Ҳоло ягон курс ё гурӯҳ нест карда нашудааст.</p>')+'</div>'}
+function bindAlerts(a){const C=cfg(),T=C.trash||[];
+ a.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{const x=T[b.dataset.rs];C.courses=C.courses||[];
+  if(!C.courses.some(d=>d.id===x.cdef.id))C.courses.push(x.cdef);x.groups.forEach(g=>{g.cdef=x.cdef.id;S.saveCourse(g)});T.splice(b.dataset.rs,1);S.saveConfig();toast('Барқарор шуд');vAdmin(a)});
+ a.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>ask('Ин сабт пурра нест шавад? Баъд барқарор кардан ғайриимкон аст.','Пурра нест кардан',()=>{T.splice(b.dataset.rm,1);S.saveConfig();vAdmin(a)},1));
+ if(T.some(x=>!x.read)){T.forEach(x=>x.read=true);S.saveConfig()}}
+function vAdmin(a){if(!isDir()){go('home');return}const C=cfg();
+ a.innerHTML='<div class="wrap"><div class="hero"><h1>Панели роҳбар</h1><p class="mut" style="margin:0">Огоҳиҳо, омӯзгорон, рамзҳои даромад ва фанҳо</p></div>'+alertsHTML()
+ +'<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h3>Омӯзгорон</h3><button class="btn" id="a-add">+ Омӯзгори нав</button></div><div class="scroll"><table class="tt"><thead><tr><th>Ному насаб</th><th>Рамз</th><th>Фанҳо</th><th></th></tr></thead><tbody>'
+ +C.teachers.map((t,i)=>'<tr><td style="min-width:170px"><input data-n="'+i+'" value="'+esc(t.name)+'"></td><td style="width:110px"><input data-c="'+i+'" value="'+esc(t.code)+'" inputmode="numeric" maxlength="4" style="font:700 18px "Segoe UI",Arial,sans-serif;letter-spacing:4px"></td><td><div class="chips">'+C.subjects.map(s=>'<button class="chip'+((t.subjects||[]).includes(s.id)?' on':'')+'" data-ts="'+i+'" data-s="'+esc(s.id)+'">'+esc(s.name)+'</button>').join('')+'</div></td><td><button class="btn lite sm" data-del="'+i+'" aria-label="Нест кардан">✕</button></td></tr>').join('')
+ +'</tbody></table></div><p class="note">Рамз — 4 рақам, барои ҳар омӯзгор алоҳида. Тағйирот фавран сабт мешавад.</p></div>'
+ +'<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));margin-top:14px">'
+ +'<div class="card grid"><h3>Рамзи марказ (барои сервер)</h3><p class="note" style="margin:0">Бо ин рамз телефонҳо ва компютерҳо ба сервер пайваст мешаванд. Пас аз иваз кардан онро дар дигар дастгоҳҳо дубора ворид кунед.</p><label class="f">Рамзи нав (ақаллан 6 аломат)<input id="a-ck" autocomplete="off"></label><button class="btn" id="a-cks">Иваз кардани рамзи марказ</button></div>'
+ +'<div class="card grid"><h3>Рамзи роҳбар</h3><label class="f">Рамзи нав (4 рақам)<input id="a-dc" value="'+esc(C.directorCode)+'" inputmode="numeric" maxlength="4" style="font:700 18px "Segoe UI",Arial,sans-serif;letter-spacing:4px"></label><button class="btn" id="a-dcs">Иваз кардан</button></div>'
+ +'<div class="card grid"><h3>Фанҳо</h3>'+C.subjects.map((s,i)=>'<div class="row" style="flex-wrap:nowrap"><input data-sn="'+i+'" value="'+esc(s.name)+'"><input data-sa="'+i+'" value="'+esc(s.ab||'')+'" maxlength="3" style="width:70px" aria-label="Нишона"></div>').join('')+'<div class="row" style="flex-wrap:nowrap"><input id="a-ns" placeholder="Фанни нав"><button class="btn" id="a-nsb">Илова</button></div></div>'
+ +'<div class="card grid"><h3>Ирсоли худкор ба WhatsApp (Green-API)</h3><p class="note" style="margin:0">Дар green-api.com инстансро бо рақами WhatsApp-и марказ пайваст кунед ва idInstance ва apiTokenInstance-ро ин ҷо ворид кунед. Ирсоли худкор дар версияи барнома, ки дар сомона ё компютер кушода шудааст, кор мекунад.</p><label class="f">idInstance<input id="g-i" value="'+esc((C.green||{}).id)+'"></label><label class="f">apiTokenInstance<input id="g-t" value="'+esc((C.green||{}).token)+'" type="password"></label><button class="btn" id="g-s">Сабт</button></div>'
+ +'<div class="card grid"><h3>Нусхаи эҳтиётӣ</h3><p class="note" style="margin:0">Тамоми маълумотро нусха гиред ё аз нусха барқарор кунед.</p><textarea id="b-t" placeholder="Нусхаи JSON-ро ин ҷо гузоред"></textarea><div class="row"><button class="btn" id="b-d">Боргирии нусха (файл)</button><button class="btn lite" id="b-c">Нусха гирифтан</button><button class="btn red" id="b-r">Барқарор кардан</button></div>'+(C.sample?'<button class="btn ghost" id="b-x">Тоза кардани маълумоти намуна</button>':'')+'</div></div></div>';
+ const save=()=>{C.sample=false;S.saveConfig()};
+ bindAlerts(a);
+ a.querySelector('#a-cks').onclick=async()=>{const v=a.querySelector('#a-ck').value.trim();if(v.length<6){toast('Рамз ақаллан 6 аломат аст');return}if(!jrKey()){toast('Аввал ба сервер пайваст шавед');return}
+  try{await SY.rpc('jr_setkey',{p_key:jrKey(),p_new:v});localStorage.setItem('jr_key',v);a.querySelector('#a-ck').value='';toast('Рамзи марказ иваз шуд')}catch(e){toast(e.message==='offline'?'Интернет нест':e.message)}};
+ a.querySelector('#a-add').onclick=()=>{let code;do{code=String(Math.floor(1000+Math.random()*9000))}while(findUser(code));C.teachers.push({id:'t'+uid(),name:'Омӯзгори нав',code,subjects:[]});save();vAdmin(a)};
+ a.querySelectorAll('[data-n]').forEach(x=>x.onchange=()=>{C.teachers[x.dataset.n].name=x.value.trim()||'Омӯзгор';save()});
+ a.querySelectorAll('[data-c]').forEach(x=>x.onchange=()=>{const t=C.teachers[x.dataset.c],v=x.value.trim();
+  if(!/^\d{4}$/.test(v)){toast('Рамз бояд 4 рақам бошад');x.value=t.code;return}
+  if(v===C.directorCode||C.teachers.some(o=>o!==t&&o.code===v)){toast('Ин рамз аллакай банд аст');x.value=t.code;return}
+  t.code=v;save();toast('Рамзи '+t.name+' иваз шуд')});
+ a.querySelectorAll('[data-ts]').forEach(b=>b.onclick=()=>{const t=C.teachers[b.dataset.ts];t.subjects=t.subjects||[];const s=b.dataset.s;t.subjects=t.subjects.includes(s)?t.subjects.filter(x=>x!==s):t.subjects.concat(s);b.classList.toggle('on');save()});
+ a.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const t=C.teachers[b.dataset.del];ask('Омӯзгор «'+t.name+'» нест шавад? Журналҳои курсҳо боқӣ мемонанд.','Нест кардан',()=>{C.teachers.splice(b.dataset.del,1);save();vAdmin(a)},1)});
+ a.querySelector('#a-dcs').onclick=()=>{const v=a.querySelector('#a-dc').value.trim();if(!/^\d{4}$/.test(v)){toast('Рамз бояд 4 рақам бошад');return}if(C.teachers.some(t=>t.code===v)){toast('Ин рамз ба омӯзгор тааллуқ дорад');return}C.directorCode=v;st.user.code=v;save();toast('Рамзи роҳбар иваз шуд')};
+ a.querySelectorAll('[data-sn]').forEach(x=>x.onchange=()=>{C.subjects[x.dataset.sn].name=x.value.trim()||C.subjects[x.dataset.sn].name;save()});
+ a.querySelectorAll('[data-sa]').forEach(x=>x.onchange=()=>{C.subjects[x.dataset.sa].ab=x.value.trim();save()});
+ a.querySelector('#a-nsb').onclick=()=>{const v=a.querySelector('#a-ns').value.trim();if(!v)return;C.subjects.push({id:'s'+uid(),name:v,ab:v.slice(0,2)});save();vAdmin(a)};
+ a.querySelector('#g-s').onclick=()=>{C.green={id:a.querySelector('#g-i').value.trim(),token:a.querySelector('#g-t').value.trim()};save();toast('Сабт шуд')};
+ a.querySelector('#b-d').onclick=()=>{const t=JSON.stringify({config:C,courses:S.courses});if(window.AndroidApp&&AndroidApp.saveFile){AndroidApp.saveFile('bikhon-journal-'+ymd(new Date())+'.json',t);return}const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));l.download='bikhon-journal-'+ymd(new Date())+'.json';document.body.appendChild(l);l.click();l.remove();toast('Файли нусха сохта шуд')};
+ a.querySelector('#b-c').onclick=async()=>{const t=JSON.stringify({config:C,courses:S.courses});a.querySelector('#b-t').value=t;try{await copyText(t);toast('Нусха гирифта шуд')}catch(e){a.querySelector('#b-t').select();toast('Матнро интихоб карда нусха гиред')}};
+ a.querySelector('#b-r').onclick=()=>{let d;try{d=JSON.parse(a.querySelector('#b-t').value)}catch(e){toast('Нусха нодуруст аст');return}if(!d.config||!d.courses){toast('Нусха нодуруст аст');return}
+  ask('Тамоми маълумоти ҳозира бо нусха иваз шавад?','Барқарор',()=>{S.config=d.config;S.courses={};S.persistLocal();if(S.mode==='db'){S.saveConfig()}Object.values(d.courses).forEach(c=>S.saveCourse(c));toast('Барқарор шуд');render()},1)};
+ const bx=a.querySelector('#b-x');if(bx)bx.onclick=()=>ask('Омӯзгор ва курси намуна нест шаванд?','Тоза кардан',async()=>{C.teachers=C.teachers.filter(t=>t.id!=='t1');for(const c of Object.values(S.courses).filter(c=>c.sample))await S.del(c);save();vAdmin(a)},1)}
+
+/* ---------- Оғоз ---------- */
+st.view='home';render();paintSync();SY.soon(500);$('#sync').onclick=()=>{if(SY.state==='key')keyModal();else SY.soon(10)};
+function keyModal(){modal('<h2>Пайваст ба сервер</h2><p class="mut" style="margin-top:-6px">Рамзи марказро ворид кунед. Онро роҳбар медиҳад. Дар ҳар дастгоҳ танҳо як бор ворид карда мешавад.</p>'+(SY.err&&/Рамзи марказ/.test(SY.err)&&jrKey()?'<p style="color:#c97800;font-weight:700">'+esc(SY.err)+'</p>':'')+'<label class="f">Рамзи марказ<input id="k-in" inputmode="numeric" autocomplete="off" style="font:700 20px Segoe UI,Arial,sans-serif;letter-spacing:3px"></label><p class="note">То пайваст шудан барнома бе сервер кор мекунад ва ҳамаи маълумот дар навбат мемонад.</p><div class="row" style="justify-content:flex-end"><button class="btn lite" data-x>Баъдтар</button><button class="btn" id="k-ok">Пайваст кардан</button></div>',m=>{const go_=()=>{const v=m.querySelector('#k-in').value.trim();if(v.length<6){toast('Рамз ақаллан 6 аломат аст');return}try{localStorage.setItem('jr_key',v)}catch(e){}closeModal();SY.state='run';paintSync();SY.soon(10)};m.querySelector('#k-ok').onclick=go_;m.querySelector('#k-in').onkeydown=e=>{if(e.key==='Enter')go_()}})}
+/* тугмаи «Назад»-и телефон */
+window.appBack=()=>{if(!$('#modal').hidden){closeModal();return true}if(!$('#pick').hidden){$('#pick').hidden=true;return true}
+ const up={lock:'home',set:'home',admin:'home',subj:'home',cdef:'subj',course:'cdef',les:'course'}[st.view];if(up){go(up);return true}return false};
+
+}
+</script>
+</body>
+</html>
