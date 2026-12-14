@@ -257,7 +257,7 @@ const SY={kv:{},out:{},seq:0,snap:{},busy:false,state:'wait',err:'',last:0,t:nul
  commit(){const o=this.flat(),now=this.strs(o),t=Date.now();let n=0;
   for(const k in now)if(now[k]!==this.snap[k]){this.kv[k]={v:o[k],ts:t};this.out[k]={v:o[k],ts:t};n++}
   for(const k in this.snap)if(!(k in now)){delete this.kv[k];this.out[k]={d:1,ts:t};n++}
-  this.snap=now;if(n){this.save();this.soon(1200)}paintSync()},
+  this.snap=now;if(n)this.save();paintSync()},
  // маълумоти навро аз сервер ба барнома ворид кардан (объектҳо дар ҷояшон иваз мешаванд)
  rebuild(){const b=this.build();const into=(t,src)=>{for(const k of Object.keys(t))if(!(k in src))delete t[k];Object.assign(t,src)};
   const C=S.config;const oldCd={};(C.courses||[]).forEach(d=>oldCd[d.id]=d);
@@ -273,7 +273,7 @@ const SY={kv:{},out:{},seq:0,snap:{},busy:false,state:'wait',err:'',last:0,t:nul
  async rpc(fn,args){const s=this.server();const h={'Content-Type':'application/json'};if(s.key)h.Authorization='Bearer '+s.key;
   let r;try{r=await fetch(s.url+'/rpc/'+fn,{method:'POST',headers:h,body:JSON.stringify(args)})}catch(e){throw new Error('offline')}
   const t=await r.text();let j=null;try{j=JSON.parse(t)}catch(e){}if(!r.ok)throw new Error((j&&(j.message||j.hint))||('Хато '+r.status));return j},
- async run(){if(this.busy)return;if(!jrKey()){this.state='key';paintSync();return}if(navigator.onLine===false){this.state='off';paintSync();this.soon(15000);return}
+ async run(){if(this.busy)return;if(!jrKey()){this.state='key';paintSync();return}if(navigator.onLine===false){this.state='off';paintSync();return}
   this.busy=true;this.state='run';paintSync();
   try{let more=true,guard=0;while(more&&guard++<50){
     const sent=Object.entries(this.out).slice(0,400).map(([k,x])=>({k,v:x.d?null:x.v,d:!!x.d,ts:x.ts}));
@@ -285,22 +285,26 @@ const SY={kv:{},out:{},seq:0,snap:{},busy:false,state:'wait',err:'',last:0,t:nul
     more=!!r.more||Object.keys(this.out).length>0}
    this.last=Date.now();this.state='ok';this.err='';this.save()}
   catch(e){this.state=e.message==='offline'?'off':/Рамзи марказ/.test(e.message)?'key':'err';this.err=e.message}
-  finally{this.busy=false;paintSync();if(this.state!=='key')this.soon(this.state==='ok'?20000:15000)}}
+  finally{this.busy=false;this.tried=Date.now();paintSync()}},
+ // ба сервер танҳо рӯзе як бор худкор ё вақте ки тугмаи «Ҳамоҳанг»-ро пахш мекунанд
+ daily(){if(!jrKey()||this.busy||navigator.onLine===false)return;const now=Date.now();if(now-(this.last||0)<864e5)return;if(now-(this.tried||0)<18e5)return;this.run()}
 };
-function paintSync(){const el=$('#sync');if(!el)return;const n=Object.keys(SY.out).length;
- const m={wait:['Пайваст…',''],run:['Ҳамоҳангсозӣ…','run'],ok:[n?'Ҳамоҳангсозӣ…':'Ҳамоҳанг','ok'],off:['Офлайн'+(n?' · '+n+' дар навбат':''),'off'],key:['Пайваст кардан','off'],err:['Сервер дастрас нест'+(n?' · '+n+' дар навбат':''),'off']}[SY.state]||['',''];
- el.textContent=m[0];el.className='sync '+m[1];el.title=SY.err||(SY.last?'Охирин ҳамоҳангсозӣ: '+fmt(new Date(SY.last))+' '+pad2(new Date(SY.last).getHours())+':'+pad2(new Date(SY.last).getMinutes()):'')}
+function paintSync(){const el=$('#sync');if(!el)return;const n=Object.keys(SY.out).length;let t,c;
+ if(SY.state==='key'||!jrKey()){t='Пайваст кардан';c='off'}else if(SY.state==='run'){t='Ҳамоҳангсозӣ…';c='run'}
+ else if(n){t='⟳ Ҳамоҳанг кардан · '+n;c='off'}else if(SY.state==='err'){t='Сервер дастрас нест';c='off'}else if(SY.state==='off'&&!SY.last){t='Офлайн';c='off'}else{t='Ҳамоҳанг';c='ok'}
+ el.textContent=t;el.className='sync '+c;
+ const L=SY.last?new Date(SY.last):null;el.title=(SY.err&&SY.state!=='ok'?SY.err+'. ':'')+(L?'Охирин ҳамоҳангсозӣ: '+fmt(L)+' '+pad2(L.getHours())+':'+pad2(L.getMinutes()):'Ҳанӯз ҳамоҳанг нашудааст')+'. Пахш кунед — ҳамоҳанг мешавад.'}
 let pend=false;
 const busyEdit=()=>{const f=document.activeElement;return !!(f&&f.matches&&f.matches('#app input,#app textarea,#app select,#modal input,#modal textarea,#modal select'))};
 function reRender(){if(st.view==='lock')return;if(busyEdit()||!$('#pick').hidden||!$('#modal').hidden){pend=true;return}pend=false;
  if(st.user&&st.user.role){const u=findUser(st.user.code);if(!u){go('home');toast('Рамзи шумо иваз шуд — дубора дароед');return}st.user=u}
  const y=window.scrollY,jw=$('#jwrap'),jx=jw&&jw.scrollLeft,jy=jw&&jw.scrollTop;render();window.scrollTo(0,y);const j2=$('#jwrap');if(j2&&jw){j2.scrollLeft=jx;j2.scrollTop=jy}}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(pend)reRender()},80));
-window.addEventListener('online',()=>SY.soon(300));window.addEventListener('offline',()=>{SY.state='off';paintSync()});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)SY.soon(300)});
+window.addEventListener('online',()=>SY.daily());window.addEventListener('offline',()=>{SY.state='off';paintSync()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)SY.daily()});setInterval(()=>SY.daily(),6e5);
 
 const S={mode:'local',db:null,config:null,courses:{},timers:{},busy:{},again:{},
- load(){const d=SY.boot()||defaults();this.config=d.config;this.courses=d.courses||{};const C=this.config;let ch=false;
+ load(){const d=SY.boot()||defaults();this.config=d.config;this.courses=d.courses||{};if(lsGet(SYK))SY.snap=SY.strs(SY.flat());const C=this.config;let ch=false;
   if(C.sample!==undefined){C.teachers=(C.teachers||[]).filter(t=>t.id!=='t1');for(const k in this.courses)if(this.courses[k].sample)delete this.courses[k];delete C.sample;ch=true}
   C.courses=C.courses||[];
   for(const g of Object.values(this.courses)){if(g.cdef)continue;const nm=g.name||'Курси 1';let d=C.courses.find(x=>x.subject===g.subject&&x.name===nm);
@@ -633,9 +637,9 @@ function vSet(a){const th=cfg().theme==='orange'?'orange':'blue';
  const opt=[['blue','Кабуд','var(--B)','var(--O)'],['orange','Норинҷӣ','var(--O)','var(--B)']];
  a.innerHTML='<div class="wrap"><div class="hero"><h1>Танзимот</h1></div><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">'
  +'<div class="card grid"><h3>Ранги барнома</h3><p class="note" style="margin:0">Барнома танҳо бо се ранги логотипи БИХОН кор мекунад: кабуд, норинҷӣ ва сафед. Ранги асосиро интихоб кунед.</p><div class="sw">'+opt.map(o=>'<button class="swb'+(th===o[0]?' on':'')+'" data-t="'+o[0]+'"><span><i style="background:'+o[2]+'"></i><i style="background:'+o[3]+'"></i><i style="background:#fff;box-shadow:inset 0 0 0 1px var(--line)"></i></span>'+o[1]+'</button>').join('')+'</div></div>'
- +'<div class="card grid"><h3>Маълумот</h3><p style="margin:0">Барнома бе интернет кор мекунад: ҳамаи журналҳо дар ҳамин компютер нигоҳ дошта мешаванд.</p><p class="note" style="margin:0">Интернет танҳо барои ҳамоҳангсозӣ бо дигар дастгоҳҳо ва фиристодан ба WhatsApp лозим аст.</p><div class="row"><span class="tag" id="set-sync"></span><button class="btn sm" id="set-key">Рамзи марказ</button><button class="btn lite sm" id="set-now">Ҳамоҳанг кардан</button></div></div></div></div>';
+ +'<div class="card grid"><h3>Маълумот</h3><p style="margin:0">Барнома бе интернет кор мекунад: ҳамаи журналҳо дар ҳамин компютер нигоҳ дошта мешаванд.</p><p class="note" style="margin:0">Интернет танҳо барои ҳамоҳангсозӣ ва WhatsApp лозим аст. Барнома рӯзе як бор худкор ҳамоҳанг мешавад; барои фавран ҳамоҳанг кардан тугмаи «Ҳамоҳанг»-ро дар боло пахш кунед.</p><div class="row"><span class="tag" id="set-sync"></span><button class="btn sm" id="set-key">Рамзи марказ</button><button class="btn lite sm" id="set-now">Ҳамоҳанг кардан</button></div></div></div></div>';
  a.querySelectorAll('.swb').forEach(b=>b.onclick=()=>{cfg().theme=b.dataset.t;S.saveConfig();vSet(a);applyTheme()});
- a.querySelector('#set-sync').textContent=jrKey()?'Сервер: '+($('#sync').textContent||''):'Ба сервер пайваст нашудааст';a.querySelector('#set-key').onclick=keyModal;a.querySelector('#set-now').onclick=()=>SY.soon(10)}
+ a.querySelector('#set-sync').textContent=jrKey()?($('#sync').title.split('. Пахш')[0]):'Ба сервер пайваст нашудааст';a.querySelector('#set-key').onclick=keyModal;a.querySelector('#set-now').onclick=()=>SY.soon(10)}
 
 
 /* ---------- Панели роҳбар ---------- */
@@ -684,7 +688,7 @@ function vAdmin(a){if(!isDir()){go('home');return}const C=cfg();
  const bx=a.querySelector('#b-x');if(bx)bx.onclick=()=>ask('Омӯзгор ва курси намуна нест шаванд?','Тоза кардан',async()=>{C.teachers=C.teachers.filter(t=>t.id!=='t1');for(const c of Object.values(S.courses).filter(c=>c.sample))await S.del(c);save();vAdmin(a)},1)}
 
 /* ---------- Оғоз ---------- */
-st.view='home';render();paintSync();SY.soon(500);$('#sync').onclick=()=>{if(SY.state==='key')keyModal();else SY.soon(10)};
+st.view='home';render();paintSync();setTimeout(()=>SY.daily(),1500);$('#sync').onclick=()=>{if(SY.state==='key'||!jrKey())keyModal();else SY.soon(10)};
 function keyModal(){modal('<h2>Пайваст ба сервер</h2><p class="mut" style="margin-top:-6px">Рамзи марказро ворид кунед. Онро роҳбар медиҳад. Дар ҳар дастгоҳ танҳо як бор ворид карда мешавад.</p>'+(SY.err&&/Рамзи марказ/.test(SY.err)&&jrKey()?'<p style="color:#c97800;font-weight:700">'+esc(SY.err)+'</p>':'')+'<label class="f">Рамзи марказ<input id="k-in" inputmode="numeric" autocomplete="off" style="font:700 20px Segoe UI,Arial,sans-serif;letter-spacing:3px"></label><p class="note">То пайваст шудан барнома бе сервер кор мекунад ва ҳамаи маълумот дар навбат мемонад.</p><div class="row" style="justify-content:flex-end"><button class="btn lite" data-x>Баъдтар</button><button class="btn" id="k-ok">Пайваст кардан</button></div>',m=>{const go_=()=>{const v=m.querySelector('#k-in').value.trim();if(v.length<6){toast('Рамз ақаллан 6 аломат аст');return}try{localStorage.setItem('jr_key',v)}catch(e){}closeModal();SY.state='run';paintSync();SY.soon(10)};m.querySelector('#k-ok').onclick=go_;m.querySelector('#k-in').onkeydown=e=>{if(e.key==='Enter')go_()}})}
 /* тугмаи «Назад»-и телефон */
 window.appBack=()=>{if(!$('#modal').hidden){closeModal();return true}if(!$('#pick').hidden){$('#pick').hidden=true;return true}
